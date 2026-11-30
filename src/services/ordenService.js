@@ -28,3 +28,9 @@ export const rechazarOrden = async (id) => {
   const response = await api.patch(`/ordenes/${id}/rechazar`);
   return response.data;
 };
+
+
+export const obtenerMisOrdenes = async () => {
+  const response = await api.get("/ordenes/ordenes-usuario");
+  return response.data;
+};

@@ -50,13 +50,13 @@ const handleEmitirSolicitud = async (e) => {
             localStorage.removeItem('reservas_pendientes');
             window.dispatchEvent(new Event('reservas_updated'));
             alert("¡Solicitud de consulta emitida con éxito al Archivo Central!");
-            navigate('/catalogo');
-        } catch (error) {
-            console.error("Error al emitir solicitud:", error);
-            alert(
-                error.response?.data?.message ||
-                "No se pudo registrar la solicitud. Verificá la disponibilidad de ejemplares."
-            );
+            navigate('/mis-ordenes');
+        } catch (err) {
+           const mensajeError =
+  err?.response?.data?.mensaje ||
+  "No se pudo registrar la solicitud. Verificá la disponibilidad de ejemplares.";
+
+alert(mensajeError);
         }
     };
 
@@ -294,7 +294,7 @@ const handleEmitirSolicitud = async (e) => {
                         </div>
 
                         <button 
-                            onClick={handleEmitirSolicitud}
+                            onClick={handleEmitirSolicitud }
                             style={{
                                 width: '100%',
                                 backgroundColor: '#2c1810',

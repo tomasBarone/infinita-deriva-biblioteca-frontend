@@ -30,6 +30,7 @@ import PaseLectorObtener from './pages/PaseLector/PaseLectorObtener.jsx';
 import ReglamentoPrestamos from './pages/PaseLector/Prestamos/ReglamentoPrestamos.jsx';
 import AccesoManuscritos from './pages/PaseLector/Manuscritos/AccesoManuscritos.jsx';  
 import ScrollToTop from './components/ScrollToTop/ScrollToTop.jsx';
+import Solicitudes from './pages/Solicitudes/MisSolicitudes.jsx'
 
 function App() {
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -82,7 +83,6 @@ function App() {
               <Route path="/libro/:id/analisis" element={<PantallaAnalisis />} />
               <Route path="/libros" element={<VistaLibros />} />
               <Route path="/checkout" element={<Checkout />} />
-              <Route path="/reservas" element={<MisReservas />} />
               <Route path="/salas/generales" element={<SalaGeneral />}/>
               <Route path="/salas/sede" element={<SedeUbicacion />} />
               <Route path="/salas/investigacion" element={<SalaInvestigacion />}/>
@@ -90,12 +90,28 @@ function App() {
               <Route path="/pase-lector" element={<PaseLectorObtener />} />
               <Route path="/pase-lector/reglamento" element={<ReglamentoPrestamos />} />
               <Route path="/pase-lector/manuscritos" element={<AccesoManuscritos />} />
+           
             {/* RUTA PROTEGIDA PARA CUALQUIER USUARIO AUTENTICADO */}
               <Route path="/biblioteca" element={
                 <ProtectedRoute allowedRoles={['ROLE_USER', 'ROLE_ADMIN']}>
                   <MisLecturas />
+                  
                 </ProtectedRoute>
               } />
+
+               <Route path="/mis-ordenes" element={
+                <ProtectedRoute allowedRoles={['ROLE_USER']}>
+                  
+                  <Solicitudes/>
+                  
+                </ProtectedRoute>
+              } />
+
+              <Route path="/reservas" element={
+                <ProtectedRoute allowedRoles={['ROLE_USER', 'ROLE_ADMIN']}>
+
+                </ProtectedRoute>
+              }/>
               
               {/* RUTAS ADMINISTRATIVAS PROTEGIDAS */}
               <Route path="/admin" element={
