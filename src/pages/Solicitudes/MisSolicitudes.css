@@ -1,0 +1,123 @@
+.mis-solicitudes-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+}
+
+.mis-solicitudes-header {
+  margin-bottom: 28px;
+  border-bottom: 1px solid rgba(43, 35, 29, 0.16);
+  padding-bottom: 18px;
+}
+
+.mis-solicitudes-kicker {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #70695d;
+  margin-bottom: 8px;
+}
+
+.mis-solicitudes-header h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  font-weight: 500;
+  color: #2b231d;
+}
+
+.mis-solicitudes-header p {
+  margin: 0;
+  color: #5c5349;
+  font-size: 0.95rem;
+}
+
+.mis-solicitudes-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mis-solicitudes-counter {
+  font-size: 0.9rem;
+  color: #2b231d;
+}
+
+.mis-solicitudes-btn {
+  padding: 8px 16px;
+  border: 1px solid #2b231d;
+  background-color: transparent;
+  color: #2b231d;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.mis-solicitudes-btn:hover {
+  background-color: #2b231d;
+  color: #f8f5ef;
+}
+
+.mis-solicitudes-error {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border: 1px solid #a93226;
+  background-color: #fdf2f2;
+  color: #a93226;
+  font-size: 0.88rem;
+}
+
+.mis-solicitudes-empty {
+  padding: 40px 24px;
+  text-align: center;
+  color: #70695d;
+  font-style: italic;
+}
+
+.mis-solicitudes-tabla-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid rgba(43, 35, 29, 0.16);
+  background-color: #fbf9f5;
+}
+
+.mis-solicitudes-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.mis-solicitudes-tabla th,
+.mis-solicitudes-tabla td {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(43, 35, 29, 0.1);
+  font-size: 0.9rem;
+  vertical-align: top;
+}
+
+.mis-solicitudes-tabla th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #5c5349;
+  background-color: rgba(43, 35, 29, 0.03);
+}
+
+.mis-solicitudes-ref {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mis-solicitudes-estado {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid rgba(43, 35, 29, 0.25);
+  background-color: rgba(43, 35, 29, 0.05);
+  color: #2b231d;
+}
