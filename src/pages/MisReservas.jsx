@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { crearOrden } from '../services/ordenService';
-
+import { toast } from "react-toastify";
 
 const SolicitudReserva = () => {
     const navigate = useNavigate();
@@ -49,14 +49,17 @@ const handleEmitirSolicitud = async (e) => {
 
             localStorage.removeItem('reservas_pendientes');
             window.dispatchEvent(new Event('reservas_updated'));
-            alert("¡Solicitud de consulta emitida con éxito al Archivo Central!");
-            navigate('/catalogo');
+           toast.success(
+  "¡Solicitud de consulta emitida con éxito al Archivo!"
+);
+            navigate('/mis-ordenes');
         } catch (error) {
             console.error("Error al emitir solicitud:", error);
-            alert(
-                error.response?.data?.message ||
-                "No se pudo registrar la solicitud. Verificá la disponibilidad de ejemplares."
-            );
+           toast.error(
+  error?.response?.data?.mensaje ||
+    error?.response?.data?.message ||
+    "No se pudo registrar la solicitud. Verificá la disponibilidad de ejemplares."
+);
         }
     };
 

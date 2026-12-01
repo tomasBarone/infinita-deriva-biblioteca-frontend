@@ -4,6 +4,7 @@ import libroService from '../../services/libroService';
 import corrienteLiterariaService from '../../services/corrienteLiterariaService';
 import subgeneroService from '../../services/subgeneroService';
 import './AdminEditarForm.css';
+import { toast } from "react-toastify";
 
 function AdminEditarForm() {
     const { id } = useParams();
@@ -92,11 +93,15 @@ function AdminEditarForm() {
 
         try {
             await libroService.actualizar(id, libroDTO);
-            alert('Libro actualizado con éxito');
-            navigate('/admin');
+            toast.success("Libro actualizado con éxito");
+            navigate("/admin");
         } catch (error) {
             console.error("Error al actualizar el libro:", error);
-            alert('Error al actualizar el libro');
+            toast.error(
+  error?.response?.data?.mensaje ||
+    error?.response?.data?.message ||
+    "Error al actualizar el libro"
+);
         }
     };
 
