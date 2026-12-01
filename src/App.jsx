@@ -46,7 +46,17 @@ function App() {
 
   return (
     <AuthProvider> 
-      <ToastContainer position="bottom-right" theme="colored" autoClose={3000} />
+     <ToastContainer
+      position="bottom-right"
+      autoClose={3500}
+      toastStyle={{
+      backgroundColor: "#fbf9f4",
+      color: "#1a1a1a",
+      border: "1px solid rgba(43, 35, 29, 0.25)",
+      fontFamily: '"Playfair Display", "Georgia", serif',
+      borderRadius: "0px",
+  }}
+/>
 
       <Router>
         <ScrollToTop />
