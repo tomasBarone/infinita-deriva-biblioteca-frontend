@@ -9,46 +9,51 @@ function Navbar({ onToggleMenu }) {
     const navigate = useNavigate();
     const [searchOpen, setSearchOpen] = useState(false);
     const [cantidadReservas, setCantidadReservas] = useState(0);
-    
+    const navRef = useRef(null);
     
     const [menuAbierto, setMenuAbierto] = useState(null);
-    const navRef = useRef(null);
+   useEffect(() => {
+    const actualizarContador = () => {
+        const usuarioKey = user?.sub || user?.username;
+        if (!usuarioKey) {
+            setCantidadReservas(0);
+            return;
+        }
+        const pendientes = JSON.parse(localStorage.getItem(`reservas_pendientes_${usuarioKey}`)) || [];
+        const total = pendientes.reduce((acc, item) => acc + (item.cantidad || 1), 0);
+        setCantidadReservas(total);
+    };
 
-    useEffect(() => {
-        const actualizarContador = () => {
-            const pendientes = JSON.parse(localStorage.getItem('reservas_pendientes')) || [];
-            const total = pendientes.reduce((acc, item) => acc + (item.cantidad || 1), 0);
-            setCantidadReservas(total);
-        };
+    actualizarContador();
+    window.addEventListener('storage', actualizarContador);
+    window.addEventListener('reservas_updated', actualizarContador);
 
-        actualizarContador();
-        window.addEventListener('storage', actualizarContador);
-        window.addEventListener('reservas_updated', actualizarContador);
+    const handleClickOutside = (event) => {
+        if (navRef.current && !navRef.current.contains(event.target)) {
+            setMenuAbierto(null);
+        }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
 
-        const handleClickOutside = (event) => {
-            if (navRef.current && !navRef.current.contains(event.target)) {
-                setMenuAbierto(null);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-
-        return () => {
-            window.removeEventListener('storage', actualizarContador);
-            window.removeEventListener('reservas_updated', actualizarContador);
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
-    }, []);
+    return () => {
+        window.removeEventListener('storage', actualizarContador);
+        window.removeEventListener('reservas_updated', actualizarContador);
+        document.removeEventListener('mousedown', handleClickOutside);
+    };
+}, [user])
 
     const handleToggleMenu = (menuName) => {
         setMenuAbierto(prev => (prev === menuName ? null : menuName));
     };
 
-    const handleLogout = () => {
-        cerrarSesion();
-        localStorage.removeItem('nombreUsuario');
-        setMenuAbierto(null);
-        navigate('/login');
-    };
+const handleLogout = () => {
+    cerrarSesion();
+    localStorage.removeItem('nombreUsuario');
+    setCantidadReservas(0);
+    setMenuAbierto(null);
+    window.dispatchEvent(new Event('reservas_updated'));
+    navigate('/login');
+};
 
     const esAdmin = Boolean(
         user?.roles?.includes('ROLE_ADMIN') || 

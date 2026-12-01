@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import api from '../services/api';
 import './Login/FloatingInput.css';
 
 function Register() {
     const navigate = useNavigate();
+    const location = useLocation();
     const [formData, setFormData] = useState({
         username: '',
         email: '',
@@ -47,7 +48,7 @@ function Register() {
             });
 
             // Registro exitoso -> Redirigimos al Login
-            navigate('/login');
+            navigate('/login', { state: location.state });
         } catch (err) {
             console.error("Error en el registro:", err);
             
