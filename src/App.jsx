@@ -119,7 +119,7 @@ function App() {
 
               <Route path="/reservas" element={
                 <ProtectedRoute allowedRoles={['ROLE_USER', 'ROLE_ADMIN']}>
-
+                   <MisReservas />
                 </ProtectedRoute>
               }/>
               
