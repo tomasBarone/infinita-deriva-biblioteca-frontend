@@ -297,7 +297,7 @@ const handleEmitirSolicitud = async (e) => {
                         </div>
 
                         <button 
-                            onClick={handleEmitirSolicitud}
+                            onClick={handleEmitirSolicitud }
                             style={{
                                 width: '100%',
                                 backgroundColor: '#2c1810',
