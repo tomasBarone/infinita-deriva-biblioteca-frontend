@@ -1,23 +1,26 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
-import './FloatingInput.css'; 
+import './FloatingInput.css';
+
 
 function Login() {
+
+    const location = useLocation();
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [cargando, setCargando] = useState(false);
-    
+
     const { user, iniciarSesion, cerrarSesion } = useAuth();
     const navigate = useNavigate();
 
     const isLoggedIn = !!user;
 
-   
+
     const esAdmin = Boolean(
-        user?.roles?.includes('ROLE_ADMIN') || 
+        user?.roles?.includes('ROLE_ADMIN') ||
         user?.role === 'ROLE_ADMIN' ||
         user?.authorities?.some(a => a.authority === 'ROLE_ADMIN')
     );
@@ -29,29 +32,41 @@ function Login() {
 
         try {
             const respuesta = await api.post('/auth/login', { username, password });
-            const token = respuesta.data.token || respuesta.data.jwt || respuesta.data; 
+            const token = respuesta.data.token || respuesta.data.jwt || respuesta.data;
 
             if (token) {
                 iniciarSesion(token);
 
-           
+
+                let destinoPorDefecto = '/biblioteca';
                 try {
                     const base64Url = token.split('.')[1];
                     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
                     const jsonPayload = JSON.parse(decodeURIComponent(atob(base64).split('').map(c => {
                         return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
                     }).join('')));
-                    
+
                     const nombreExtraido = jsonPayload.sub || jsonPayload.username || username;
                     localStorage.setItem('nombreUsuario', nombreExtraido);
                     if (jsonPayload.id) {
                         localStorage.setItem('userId', jsonPayload.id);
                     }
+
+                    const rolesPayload = jsonPayload.roles || jsonPayload.authorities || [];
+                    const esAdminLogin = Array.isArray(rolesPayload) && rolesPayload.some(r =>
+                        r === 'ROLE_ADMIN' || r?.authority === 'ROLE_ADMIN'
+                    );
+                    if (esAdminLogin) {
+                        destinoPorDefecto = '/admin';
+                    }
                 } catch (err) {
                     localStorage.setItem('nombreUsuario', username);
                 }
-               
-                navigate(esAdmin ? '/admin' : '/biblioteca');
+
+                const from = location.state?.from;
+                navigate(from && from !== '/login' ? from : destinoPorDefecto, { replace: true });
+
+
             } else {
                 setError('No se recibió un token válido del servidor.');
             }
@@ -78,7 +93,7 @@ function Login() {
             alignItems: 'center',
             minHeight: '85vh',
             padding: '40px 20px',
-            
+
             backgroundImage: `linear-gradient(rgba(15, 14, 12, 0.65), rgba(15, 14, 12, 0.75)), url('https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1920&q=80')`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
@@ -105,7 +120,7 @@ function Login() {
                     }}>
                         Sesión Activa
                     </h2>
-                    
+
                     <p style={{
                         fontFamily: 'system-ui, sans-serif',
                         color: '#6e6355',
@@ -117,9 +132,9 @@ function Login() {
                     </p>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        
+
                         {esAdmin ? (
-                            <button 
+                            <button
                                 onClick={() => navigate('/admin')}
                                 style={{
                                     width: '100%',
@@ -139,7 +154,7 @@ function Login() {
                                 Ir al Panel de Control
                             </button>
                         ) : (
-                            <button 
+                            <button
                                 onClick={() => navigate('/biblioteca')}
                                 style={{
                                     width: '100%',
@@ -160,7 +175,7 @@ function Login() {
                             </button>
                         )}
 
-                        <button 
+                        <button
                             onClick={handleLogout}
                             style={{
                                 width: '100%',
@@ -182,8 +197,8 @@ function Login() {
                     </div>
                 </div>
             ) : (
-                <form 
-                    onSubmit={handleSubmit} 
+                <form
+                    onSubmit={handleSubmit}
                     autoComplete="off"
                     style={{
                         backgroundColor: 'rgba(255, 255, 255, 0.96)',
@@ -226,9 +241,9 @@ function Login() {
 
                     {/* INPUT USUARIO */}
                     <div className="floating-group">
-                        <input 
+                        <input
                             id="username"
-                            type="text" 
+                            type="text"
                             name="username"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
@@ -244,9 +259,9 @@ function Login() {
 
                     {/* INPUT CONTRASEÑA */}
                     <div className="floating-group">
-                        <input 
+                        <input
                             id="password"
-                            type="password" 
+                            type="password"
                             name="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
@@ -260,8 +275,8 @@ function Login() {
                         </label>
                     </div>
 
-                    <button 
-                        type="submit" 
+                    <button
+                        type="submit"
                         disabled={cargando}
                         style={{
                             width: '100%',
@@ -294,8 +309,9 @@ function Login() {
                         color: '#6e6355'
                     }}>
                         ¿No tenés una cuenta?{' '}
-                        <Link 
-                            to="/register" 
+                        <Link
+                            to="/register"
+                            state={location.state}
                             style={{
                                 color: '#2c1810',
                                 fontWeight: '600',

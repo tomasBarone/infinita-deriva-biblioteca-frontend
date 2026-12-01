@@ -1,32 +1,43 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { crearOrden } from '../services/ordenService';
+import { useAuth } from '../context/AuthContext';
 import { toast } from "react-toastify";
 
 const SolicitudReserva = () => {
     const navigate = useNavigate();
+    const { user } = useAuth();
+    const usuarioKey = user?.sub || user?.username || '';
+    const storageKey = usuarioKey ? `reservas_pendientes_${usuarioKey}` : null;
+
     const [reservas, setReservas] = useState([]);
     const [sedeRetiro, setSedeRetiro] = useState('Sede Central - Sala de Estudio');
     const [motivoConsulta, setMotivoConsulta] = useState('');
     const [modalidades, setModalidades] = useState({});
 
     useEffect(() => {
-        
-        const guardadas = JSON.parse(localStorage.getItem('reservas_pendientes')) || [];
+        if (!storageKey) {
+            setReservas([]);
+            setModalidades({});
+            return;
+        }
+
+        const guardadas = JSON.parse(localStorage.getItem(storageKey)) || [];
         setReservas(guardadas);
 
-        
         const modsIniciales = {};
         guardadas.forEach((item, index) => {
             modsIniciales[item.libro.id || index] = 'Préstamo Domiciliario (14 días)';
         });
         setModalidades(modsIniciales);
-    }, []);
+    }, [storageKey]);
 
     const handleEliminarItem = (idLibro) => {
         const actualizadas = reservas.filter(item => item.libro.id !== idLibro);
         setReservas(actualizadas);
-        localStorage.setItem('reservas_pendientes', JSON.stringify(actualizadas));
+        if (storageKey) {
+            localStorage.setItem(storageKey, JSON.stringify(actualizadas));
+        }
         window.dispatchEvent(new Event('reservas_updated'));
     };
 
@@ -34,7 +45,7 @@ const SolicitudReserva = () => {
         setModalidades(prev => ({ ...prev, [idLibro]: valor }));
     };
 
-const handleEmitirSolicitud = async (e) => {
+    const handleEmitirSolicitud = async (e) => {
         e.preventDefault();
         if (reservas.length === 0) return;
 
@@ -47,22 +58,23 @@ const handleEmitirSolicitud = async (e) => {
 
             await crearOrden(payload, emailUsuario);
 
-            localStorage.removeItem('reservas_pendientes');
+            if (storageKey) {
+                localStorage.removeItem(storageKey);
+            }
             window.dispatchEvent(new Event('reservas_updated'));
-           toast.success(
-  "¡Solicitud de consulta emitida con éxito al Archivo!"
-);
+            toast.success(
+                "¡Solicitud de consulta emitida con éxito al Archivo!"
+            );
             navigate('/mis-ordenes');
         } catch (error) {
             console.error("Error al emitir solicitud:", error);
-           toast.error(
-  error?.response?.data?.mensaje ||
-    error?.response?.data?.message ||
-    "No se pudo registrar la solicitud. Verificá la disponibilidad de ejemplares."
-);
+            toast.error(
+                error?.response?.data?.mensaje ||
+                    error?.response?.data?.message ||
+                    "No se pudo registrar la solicitud. Verificá la disponibilidad de ejemplares."
+            );
         }
     };
-
     const fechaActual = new Date();
     fechaActual.setDate(fechaActual.getDate() + 14);
     const fechaDevolucionStr = fechaActual.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });

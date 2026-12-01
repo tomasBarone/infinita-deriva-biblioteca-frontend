@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { useAuth } from '../context/AuthContext';
 import libroService from '../services/libroService';
 import analisisService from '../services/analisisService';
 import BotonGuardarLectura from '../components/Guardar/BotonGuardarLectura';
@@ -7,7 +9,9 @@ import BotonGuardarLectura from '../components/Guardar/BotonGuardarLectura';
 const DetalleLibro = () => {
     const { id } = useParams(); 
     const navigate = useNavigate();
-    
+    const location = useLocation();
+    const { user } = useAuth();
+
     const [libro, setLibro] = useState(null);
     const [contextoHistorico, setContextoHistorico] = useState(null);
     const [acordeonContextoAbierto, setAcordeonContextoAbierto] = useState(false);
@@ -44,27 +48,34 @@ const DetalleLibro = () => {
         obtenerDatosCompletos();
     }, [id]);
 
-   const agregarAReservasLocales = (libroObjeto) => {
-        const reservasActuales = JSON.parse(localStorage.getItem('reservas_pendientes')) || [];
-        const existeIndex = reservasActuales.findIndex(item => item.libro.id === libroObjeto.id);
-        
-        
-        if (existeIndex >= 0) {
-         
-            reservasActuales[existeIndex].cantidad = 1; 
-        } else {
-            reservasActuales.push({ libro: libroObjeto, cantidad: 1 });
-        }
+ const agregarAReservasLocales = (libroObjeto, usuarioKey) => {
+    const storageKey = `reservas_pendientes_${usuarioKey}`;
+    const reservasActuales = JSON.parse(localStorage.getItem(storageKey)) || [];
+    const existeIndex = reservasActuales.findIndex(item => item.libro.id === libroObjeto.id);
+    
+    if (existeIndex >= 0) {
+        reservasActuales[existeIndex].cantidad = 1; 
+    } else {
+        reservasActuales.push({ libro: libroObjeto, cantidad: 1 });
+    }
 
-        localStorage.setItem('reservas_pendientes', JSON.stringify(reservasActuales));
-        window.dispatchEvent(new Event('reservas_updated'));
-    };
+    localStorage.setItem(storageKey, JSON.stringify(reservasActuales));
+    window.dispatchEvent(new Event('reservas_updated'));
+};
 
-    const handleAgregarAReservas = () => {
-        if (!libro) return;
-        agregarAReservasLocales(libro);
-        setUltimoReservado(libro);
-    };
+const handleAgregarAReservas = () => {
+    if (!libro) return;
+
+    const usuarioKey = user?.sub || user?.username;
+    if (!usuarioKey) {
+        toast.info('Iniciá sesión con tu Pase Lector para solicitar ejemplares.');
+        navigate('/login', { state: { from: location.pathname } });
+        return;
+    }
+
+    agregarAReservasLocales(libro, usuarioKey);
+    setUltimoReservado(libro);
+};
 
     if (cargando) {
         return (
