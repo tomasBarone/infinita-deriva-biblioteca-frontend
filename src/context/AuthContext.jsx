@@ -9,37 +9,52 @@ export function AuthProvider({ children }) {
     const [cargando, setCargando] = useState(true);
 
     // Función interna para verificar y decodificar el token
-    const procesarSesion = () => {
-        const token = localStorage.getItem('token');
-        if (token) {
-            try {
-                // Decodificamos el JWT que viene de Spring Boot
-                const decoded = jwtDecode(token);
-                console.log("CONTENIDO REAL DEL JWT:", decoded);
-                
-                // Verificamos si expiró (exp viene en segundos)
-                if (decoded.exp * 1000 < Date.now()) {
-                    cerrarSesion();
-                } else {
-                    // Mapeamos el estado con los claims reales de tu backend (sub, roles, etc.)
-                    setUser({
-                        username: decoded.sub,
-                        roles: decoded.roles || []
-                    });
-                }
-            } catch (error) {
-                console.error("Error al decodificar el token JWT:", error);
+   const procesarSesion = () => {
+    const token = localStorage.getItem('token');
+    if (token) {
+        try {
+            const decoded = jwtDecode(token);
+
+            if (!decoded.exp || decoded.exp * 1000 <= Date.now()) {
                 cerrarSesion();
+            } else {
+                setUser({
+                    sub: decoded.sub,
+                    username: decoded.sub,
+                    id: decoded.id,
+                    roles: decoded.roles || []
+                });
             }
-        } else {
-            setUser(null);
+        } catch (error) {
+            console.error("Error al decodificar el token JWT:", error);
+            cerrarSesion();
         }
-        setCargando(false);
+    } else {
+        setUser(null);
+    }
+    setCargando(false);
+};
+
+   useEffect(() => {
+    procesarSesion();
+
+    const onAuthExpired = () => {
+        cerrarSesion();
+    };
+    const onVisibilityOrFocus = () => {
+        procesarSesion();
     };
 
-    useEffect(() => {
-        procesarSesion();
-    }, []);
+    window.addEventListener('auth_expired', onAuthExpired);
+    window.addEventListener('visibilitychange', onVisibilityOrFocus);
+    window.addEventListener('focus', onVisibilityOrFocus);
+
+    return () => {
+        window.removeEventListener('auth_expired', onAuthExpired);
+        window.removeEventListener('visibilitychange', onVisibilityOrFocus);
+        window.removeEventListener('focus', onVisibilityOrFocus);
+    };
+}, []);
 
     const iniciarSesion = (token) => {
         localStorage.setItem('token', token);

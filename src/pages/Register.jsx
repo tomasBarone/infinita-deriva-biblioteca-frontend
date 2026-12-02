@@ -107,7 +107,7 @@ function Register() {
                 textAlign: 'center',
                 fontWeight: '400'
             }}>
-                Crear Cuenta
+               Registro Academico
             </h2>
 
             {error && (

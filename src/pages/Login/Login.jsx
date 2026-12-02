@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { jwtDecode } from 'jwt-decode';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import './FloatingInput.css';
-
 
 function Login() {
 
@@ -25,58 +25,58 @@ function Login() {
         user?.authorities?.some(a => a.authority === 'ROLE_ADMIN')
     );
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setError('');
-        setCargando(true);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setCargando(true);
 
-        try {
-            const respuesta = await api.post('/auth/login', { username, password });
-            const token = respuesta.data.token || respuesta.data.jwt || respuesta.data;
+    try {
+        const respuesta = await api.post('/auth/login', { username, password });
+        const token = respuesta.data.token || respuesta.data.jwt || respuesta.data;
 
-            if (token) {
-                iniciarSesion(token);
-
-
-                let destinoPorDefecto = '/biblioteca';
-                try {
-                    const base64Url = token.split('.')[1];
-                    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-                    const jsonPayload = JSON.parse(decodeURIComponent(atob(base64).split('').map(c => {
-                        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-                    }).join('')));
-
-                    const nombreExtraido = jsonPayload.sub || jsonPayload.username || username;
-                    localStorage.setItem('nombreUsuario', nombreExtraido);
-                    if (jsonPayload.id) {
-                        localStorage.setItem('userId', jsonPayload.id);
-                    }
-
-                    const rolesPayload = jsonPayload.roles || jsonPayload.authorities || [];
-                    const esAdminLogin = Array.isArray(rolesPayload) && rolesPayload.some(r =>
-                        r === 'ROLE_ADMIN' || r?.authority === 'ROLE_ADMIN'
-                    );
-                    if (esAdminLogin) {
-                        destinoPorDefecto = '/admin';
-                    }
-                } catch (err) {
-                    localStorage.setItem('nombreUsuario', username);
-                }
-
-                const from = location.state?.from;
-                navigate(from && from !== '/login' ? from : destinoPorDefecto, { replace: true });
-
-
-            } else {
-                setError('No se recibió un token válido del servidor.');
-            }
-        } catch (err) {
-            console.error('Error durante el login:', err);
-            setError('Error al iniciar sesión. Por favor, verifica tus credenciales.');
-        } finally {
-            setCargando(false);
+        if (!token) {
+            setError('No se recibió un token válido del servidor.');
+            return;
         }
-    };
+
+        iniciarSesion(token);
+
+        let destinoPorDefecto = '/biblioteca';
+        try {
+            const decoded = jwtDecode(token);
+            const nombreExtraido = decoded.sub || decoded.username || username;
+            localStorage.setItem('nombreUsuario', nombreExtraido);
+            if (decoded.id) {
+                localStorage.setItem('userId', decoded.id);
+            }
+
+            const rolesPayload = decoded.roles || decoded.authorities || [];
+            const esAdminLogin = Array.isArray(rolesPayload) && rolesPayload.some(r =>
+                r === 'ROLE_ADMIN' || r?.authority === 'ROLE_ADMIN'
+            );
+            if (esAdminLogin) {
+                destinoPorDefecto = '/admin';
+            }
+        } catch {
+            localStorage.setItem('nombreUsuario', username);
+        }
+
+        const from = location.state?.from;
+        const esRutaSegura =
+            typeof from === 'string' &&
+            from.startsWith('/') &&
+            !from.startsWith('//') &&
+            from !== '/login' &&
+            from !== '/register';
+
+        navigate(esRutaSegura ? from : destinoPorDefecto, { replace: true });
+    } catch (err) {
+        console.error('Error durante el login:', err);
+        setError('Error al iniciar sesión. Por favor, verifica tus credenciales.');
+    } finally {
+        setCargando(false);
+    }
+};
 
     const handleLogout = () => {
         cerrarSesion();
