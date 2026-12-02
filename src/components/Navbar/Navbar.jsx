@@ -173,16 +173,19 @@ const handleLogout = () => {
                                 <div className="drawer-main-col">
                                    
                                     <div className="drawer-links-grid">
-                                        <Link to="/reservas" onClick={() => setMenuAbierto(null)}>
-                                            Solicitudes de Préstamo {cantidadReservas > 0 ? `(${cantidadReservas})` : ''}
-                                        </Link>
-                                        <Link to="/biblioteca" onClick={() => setMenuAbierto(null)}>
-                                            Cuaderno de Lecturas
-                                        </Link>
-
-                                        <Link to= "/mis-ordenes" onClick={() => setMenuAbierto(null)}>
-                                            Mis Solicitudes
-                                        </Link> 
+                                      
+                                            <>
+                                                <Link to="/reservas" onClick={() => setMenuAbierto(null)}>
+                                                    Solicitudes de Préstamo {cantidadReservas > 0 ? `(${cantidadReservas})` : ''}
+                                                </Link>
+                                                <Link to="/biblioteca" onClick={() => setMenuAbierto(null)}>
+                                                    Cuaderno de Lecturas
+                                                </Link>
+                                                <Link to="/mis-ordenes" onClick={() => setMenuAbierto(null)}>
+                                                    Mis Solicitudes
+                                                </Link>
+                                            </>
+                                      
                                         {esAdmin && (
                                             <Link to="/admin" onClick={() => setMenuAbierto(null)}>
                                                 Panel de Gestión Académica

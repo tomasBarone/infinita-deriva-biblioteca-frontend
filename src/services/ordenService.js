@@ -14,9 +14,13 @@ export const obtenerOrdenesUsuario = async () => {
   return response.data;
 };
 
-export const listarTodasLasOrdenes = async () => {
-  const response = await api.get("/ordenes/todas");
-  return response.data;
+export const listarTodasLasOrdenes = async ({ page = 0, size = 10, estado = '' } = {}) => {
+  const params = { page, size };
+  if (estado && estado !== 'TODAS') {
+    params.estado = estado;
+  }
+  const { data } = await api.get('/ordenes/todas', { params });
+  return data; // Page<OrdenResponseDTO>: { content, totalPages, totalElements, number, size }
 };
 
 export const aprobarOrden = async (id) => {

@@ -110,7 +110,7 @@ function App() {
               } />
 
                <Route path="/mis-ordenes" element={
-                <ProtectedRoute allowedRoles={['ROLE_USER']}>
+                <ProtectedRoute allowedRoles={['ROLE_USER','ROLE_ADMIN']}>
                   
                   <Solicitudes/>
                   

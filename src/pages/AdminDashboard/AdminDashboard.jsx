@@ -11,7 +11,6 @@ import {
 import FormularioLibro from '../../components/FormularioLibro';
 import './AdminDashboard.css';
 
-
 const formatearRoles = (roles) => {
   if (!Array.isArray(roles) || roles.length === 0) return "USER";
   return roles
@@ -47,42 +46,25 @@ const PanelAdmin = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [libroEditar, setLibroEditar] = useState(null);
 
-  // Estado de Órdenes
+  // Estado de Órdenes (paginado + filtro por estado)
   const [ordenes, setOrdenes] = useState([]);
   const [cargandoOrdenes, setCargandoOrdenes] = useState(false);
-  const [ordenesCargadas, setOrdenesCargadas] = useState(false);
   const [accionandoOrdenId, setAccionandoOrdenId] = useState(null);
   const [mensajeOrden, setMensajeOrden] = useState('');
+  const [estadoOrdenFiltro, setEstadoOrdenFiltro] = useState('PENDIENTE'); // 'PENDIENTE' | 'TODAS' | 'APROBADA' | 'RECHAZADA'
+  const [paginaOrdenes, setPaginaOrdenes] = useState(0);
+  const [totalPaginasOrdenes, setTotalPaginasOrdenes] = useState(1);
+  const [totalElementosOrdenes, setTotalElementosOrdenes] = useState(0);
+  const tamanioPaginaOrdenes = 10;
 
-  // Estado de Usuarios 
-const [usuarios, setUsuarios] = useState([]);
-const [cargandoUsuarios, setCargandoUsuarios] = useState(false);
-const [usuariosCargados, setUsuariosCargados] = useState(false);
-const [mensajeUsuario, setMensajeUsuario] = useState("");
-
-const cargarUsuarios = async (forzar = false) => {
-  if (usuariosCargados && !forzar) return;
-  setCargandoUsuarios(true);
-  setMensajeUsuario("");
-  try {
-    const data = await listarUsuarios();
-    setUsuarios(Array.isArray(data) ? data : []);
-    setUsuariosCargados(true);
-  } catch (error) {
-    console.error("Error al cargar usuarios:", error);
-    setMensajeUsuario(
-      error?.response?.data?.message || "No se pudieron cargar los usuarios."
-    );
-  } finally {
-    setCargandoUsuarios(false);
-  }
-};
-
-useEffect(() => {
-  if (vistaActiva === "usuarios") {
-    cargarUsuarios();
-  }
-}, [vistaActiva]);
+  // Estado de Usuarios (paginado)
+  const [usuarios, setUsuarios] = useState([]);
+  const [cargandoUsuarios, setCargandoUsuarios] = useState(false);
+  const [mensajeUsuario, setMensajeUsuario] = useState('');
+  const [paginaUsuarios, setPaginaUsuarios] = useState(0);
+  const [totalPaginasUsuarios, setTotalPaginasUsuarios] = useState(1);
+  const [totalElementosUsuarios, setTotalElementosUsuarios] = useState(0);
+  const tamanioPaginaUsuarios = 10;
 
   const cargarDatos = async () => {
     setCargando(true);
@@ -94,7 +76,7 @@ useEffect(() => {
 
       const listaLibros = dataLibros?.content || (Array.isArray(dataLibros) ? dataLibros : []);
       setLibros(listaLibros);
-      setCorrientes(dataCorrientes);
+      setCorrientes(Array.isArray(dataCorrientes) ? dataCorrientes : (dataCorrientes?.content || []));
     } catch (error) {
       console.error("Error al cargar datos del panel:", error);
     } finally {
@@ -102,19 +84,47 @@ useEffect(() => {
     }
   };
 
-  const cargarOrdenes = async (forzar = false) => {
-    if (ordenesCargadas && !forzar) return;
+  const cargarOrdenes = async (pagina = paginaOrdenes, estado = estadoOrdenFiltro) => {
     setCargandoOrdenes(true);
     setMensajeOrden('');
     try {
-      const data = await listarTodasLasOrdenes();
-      setOrdenes(Array.isArray(data) ? data : []);
-      setOrdenesCargadas(true);
+      const data = await listarTodasLasOrdenes({
+        page: pagina,
+        size: tamanioPaginaOrdenes,
+        estado,
+      });
+      const contenido = data?.content || (Array.isArray(data) ? data : []);
+      setOrdenes(contenido);
+      setTotalPaginasOrdenes(data?.totalPages || 1);
+      setTotalElementosOrdenes(data?.totalElements ?? contenido.length);
+      setPaginaOrdenes(data?.number ?? pagina);
     } catch (error) {
-      console.error("Error al cargar órdenes:", error);
-      setMensajeOrden("No se pudieron cargar las órdenes.");
+      console.error('Error al cargar órdenes:', error);
+      setMensajeOrden(
+        error?.response?.data?.message || 'No se pudieron cargar las órdenes.'
+      );
     } finally {
       setCargandoOrdenes(false);
+    }
+  };
+
+  const cargarUsuarios = async (pagina = paginaUsuarios) => {
+    setCargandoUsuarios(true);
+    setMensajeUsuario('');
+    try {
+      const data = await listarUsuarios({ page: pagina, size: tamanioPaginaUsuarios });
+      const contenido = data?.content || (Array.isArray(data) ? data : []);
+      setUsuarios(contenido);
+      setTotalPaginasUsuarios(data?.totalPages || 1);
+      setTotalElementosUsuarios(data?.totalElements ?? contenido.length);
+      setPaginaUsuarios(data?.number ?? pagina);
+    } catch (error) {
+      console.error('Error al cargar usuarios:', error);
+      setMensajeUsuario(
+        error?.response?.data?.message || 'No se pudieron cargar los usuarios.'
+      );
+    } finally {
+      setCargandoUsuarios(false);
     }
   };
 
@@ -124,16 +134,22 @@ useEffect(() => {
 
   useEffect(() => {
     if (vistaActiva === 'ordenes') {
-      cargarOrdenes();
+      cargarOrdenes(paginaOrdenes, estadoOrdenFiltro);
     }
-  }, [vistaActiva]);
+  }, [vistaActiva, paginaOrdenes, estadoOrdenFiltro]);
+
+  useEffect(() => {
+    if (vistaActiva === 'usuarios') {
+      cargarUsuarios(paginaUsuarios);
+    }
+  }, [vistaActiva, paginaUsuarios]);
 
   const handleAprobarOrden = async (ordenId) => {
     setAccionandoOrdenId(ordenId);
     setMensajeOrden('');
     try {
       await aprobarOrden(ordenId);
-      await cargarOrdenes(true);
+      await cargarOrdenes(paginaOrdenes, estadoOrdenFiltro);
     } catch (error) {
       console.error("Error al aprobar orden:", error);
       setMensajeOrden(
@@ -149,7 +165,7 @@ useEffect(() => {
     setMensajeOrden('');
     try {
       await rechazarOrden(ordenId);
-      await cargarOrdenes(true);
+      await cargarOrdenes(paginaOrdenes, estadoOrdenFiltro);
     } catch (error) {
       console.error("Error al rechazar orden:", error);
       setMensajeOrden(
@@ -212,7 +228,7 @@ useEffect(() => {
     return cumpleTexto && cumpleAnioInicio && cumpleAnioFin && cumpleCorriente;
   });
 
-  // Paginación
+  // Paginación de libros
   const totalPaginas = Math.ceil(librosFiltrados.length / elementosPorPagina) || 1;
 
   useEffect(() => {
@@ -518,12 +534,37 @@ useEffect(() => {
         {vistaActiva === 'ordenes' && (
           <>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
-              <span className="panel-admin-counter">
-                Solicitudes registradas: <strong>{ordenes.length}</strong>
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <label
+                  htmlFor="filtro-estado-orden"
+                  style={{ fontSize: '0.75rem', fontWeight: '700', letterSpacing: '1px', textTransform: 'uppercase', color: '#2c1810' }}
+                >
+                  Estado:
+                </label>
+                <select
+                  id="filtro-estado-orden"
+                  value={estadoOrdenFiltro}
+                  onChange={(e) => {
+                    setEstadoOrdenFiltro(e.target.value);
+                    setPaginaOrdenes(0);
+                  }}
+                  className="filter-select-classic"
+                  style={{ width: 'auto', minWidth: '170px' }}
+                >
+                  <option value="PENDIENTE">Pendientes</option>
+                  <option value="TODAS">Todas</option>
+                  <option value="APROBADA">Aprobadas</option>
+                  <option value="RECHAZADA">Rechazadas</option>
+                </select>
+
+                <span className="panel-admin-counter">
+                  Solicitudes ({estadoOrdenFiltro.toLowerCase()}): <strong>{totalElementosOrdenes}</strong> (Página {paginaOrdenes + 1} de {totalPaginasOrdenes})
+                </span>
+              </div>
+
               <button
                 type="button"
-                onClick={() => cargarOrdenes(true)}
+                onClick={() => cargarOrdenes(paginaOrdenes, estadoOrdenFiltro)}
                 className="btn-filter-limpiar"
               >
                 Actualizar Órdenes
@@ -612,7 +653,7 @@ useEffect(() => {
                     ) : (
                       <tr>
                         <td colSpan="5" style={{ textAlign: 'center', padding: '40px', color: '#70695d', fontStyle: 'italic' }}>
-                          No hay órdenes registradas todavía.
+                          No hay órdenes para el filtro seleccionado.
                         </td>
                       </tr>
                     )}
@@ -620,100 +661,227 @@ useEffect(() => {
                 </table>
               </div>
             )}
+
+            {totalPaginasOrdenes > 1 && (
+              <div style={{
+                marginTop: '40px',
+                paddingTop: '20px',
+                borderTop: '1px solid #e5dec9',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: '20px',
+                fontFamily: 'system-ui, sans-serif'
+              }}>
+                <button
+                  disabled={paginaOrdenes === 0}
+                  onClick={() => setPaginaOrdenes(prev => Math.max(0, prev - 1))}
+                  style={{
+                    padding: '10px 20px',
+                    backgroundColor: 'transparent',
+                    color: paginaOrdenes === 0 ? '#b5ab9a' : '#2c1810',
+                    border: '1px solid ' + (paginaOrdenes === 0 ? '#b5ab9a' : '#2c1810'),
+                    borderRadius: '2px',
+                    cursor: paginaOrdenes === 0 ? 'not-allowed' : 'pointer',
+                    fontWeight: '600',
+                    fontSize: '0.8rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '1px'
+                  }}
+                >
+                  ← Anterior
+                </button>
+
+                <span style={{ fontSize: '0.85rem', color: '#544f46', fontWeight: '500' }}>
+                  Página <strong>{paginaOrdenes + 1}</strong> de <strong>{totalPaginasOrdenes}</strong>
+                </span>
+
+                <button
+                  disabled={paginaOrdenes + 1 >= totalPaginasOrdenes}
+                  onClick={() => setPaginaOrdenes(prev => Math.min(totalPaginasOrdenes - 1, prev + 1))}
+                  style={{
+                    padding: '10px 20px',
+                    backgroundColor: 'transparent',
+                    color: (paginaOrdenes + 1 >= totalPaginasOrdenes) ? '#b5ab9a' : '#2c1810',
+                    border: '1px solid ' + ((paginaOrdenes + 1 >= totalPaginasOrdenes) ? '#b5ab9a' : '#2c1810'),
+                    borderRadius: '2px',
+                    cursor: (paginaOrdenes + 1 >= totalPaginasOrdenes) ? 'not-allowed' : 'pointer',
+                    fontWeight: '600',
+                    fontSize: '0.8rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '1px'
+                  }}
+                >
+                  Siguiente →
+                </button>
+              </div>
+            )}
           </>
         )}
 
         {/* VISTA 3: USUARIOS */}
         {vistaActiva === "usuarios" && (
-  <>
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: "20px",
-        flexWrap: "wrap",
-        gap: "12px",
-      }}
-    >
-      <span className="panel-admin-counter">
-        Usuarios registrados: <strong>{usuarios.length}</strong>
-      </span>
-      <button
-        type="button"
-        onClick={() => cargarUsuarios(true)}
-        className="btn-filter-limpiar"
-      >
-        Actualizar Usuarios
-      </button>
-    </div>
+          <>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "20px",
+                flexWrap: "wrap",
+                gap: "12px",
+              }}
+            >
+              <span className="panel-admin-counter">
+                Usuarios registrados: <strong>{totalElementosUsuarios}</strong> (Página{" "}
+                {paginaUsuarios + 1} de {totalPaginasUsuarios})
+              </span>
+              <button
+                type="button"
+                onClick={() => cargarUsuarios(paginaUsuarios)}
+                className="btn-filter-limpiar"
+              >
+                Actualizar Usuarios
+              </button>
+            </div>
 
-    {mensajeUsuario && (
-      <div
-        style={{
-          marginBottom: "20px",
-          padding: "12px 16px",
-          border: "1px solid #a93226",
-          backgroundColor: "#fdf2f2",
-          color: "#a93226",
-          fontFamily: "system-ui, sans-serif",
-          fontSize: "0.85rem",
-        }}
-      >
-        {mensajeUsuario}
-      </div>
-    )}
+            {mensajeUsuario && (
+              <div
+                style={{
+                  marginBottom: "20px",
+                  padding: "12px 16px",
+                  border: "1px solid #a93226",
+                  backgroundColor: "#fdf2f2",
+                  color: "#a93226",
+                  fontFamily: "system-ui, sans-serif",
+                  fontSize: "0.85rem",
+                }}
+              >
+                {mensajeUsuario}
+              </div>
+            )}
 
-    {cargandoUsuarios ? (
-      <div className="panel-admin-empty">
-        Consultando padrón de usuarios...
-      </div>
-    ) : (
-      <div className="fichero-table-container">
-        <table className="fichero-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Usuario</th>
-              <th>Email</th>
-              <th>Rol</th>
-            </tr>
-          </thead>
-          <tbody>
-            {usuarios.length > 0 ? (
-              usuarios.map((u) => (
-                <tr key={u.id}>
-                  <td className="fichero-table-ref">#{u.id}</td>
-                  <td>{u.username}</td>
-                  <td>{u.email || "-"}</td>
-                  <td>
-                    <span className="fichero-badge">
-                      {formatearRoles(u.roles)}
-                    </span>
-                  </td>
-                </tr>
-              ))
+            {cargandoUsuarios ? (
+              <div className="panel-admin-empty">
+                Consultando padrón de usuarios...
+              </div>
             ) : (
-              <tr>
-                <td
-                  colSpan="4"
+              <div className="fichero-table-container">
+                <table className="fichero-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Usuario</th>
+                      <th>Email</th>
+                      <th>Rol</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {usuarios.length > 0 ? (
+                      usuarios.map((u) => (
+                        <tr key={u.id}>
+                          <td className="fichero-table-ref">#{u.id}</td>
+                          <td>{u.username}</td>
+                          <td>{u.email || "-"}</td>
+                          <td>
+                            <span className="fichero-badge">
+                              {formatearRoles(u.roles)}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td
+                          colSpan="4"
+                          style={{
+                            textAlign: "center",
+                            padding: "40px",
+                            color: "#70695d",
+                            fontStyle: "italic",
+                          }}
+                        >
+                          No hay usuarios registrados.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {totalPaginasUsuarios > 1 && (
+              <div
+                style={{
+                  marginTop: "40px",
+                  paddingTop: "20px",
+                  borderTop: "1px solid #e5dec9",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  gap: "20px",
+                  fontFamily: "system-ui, sans-serif",
+                }}
+              >
+                <button
+                  disabled={paginaUsuarios === 0}
+                  onClick={() => setPaginaUsuarios((prev) => Math.max(0, prev - 1))}
                   style={{
-                    textAlign: "center",
-                    padding: "40px",
-                    color: "#70695d",
-                    fontStyle: "italic",
+                    padding: "10px 20px",
+                    backgroundColor: "transparent",
+                    color: paginaUsuarios === 0 ? "#b5ab9a" : "#2c1810",
+                    border:
+                      "1px solid " + (paginaUsuarios === 0 ? "#b5ab9a" : "#2c1810"),
+                    borderRadius: "2px",
+                    cursor: paginaUsuarios === 0 ? "not-allowed" : "pointer",
+                    fontWeight: "600",
+                    fontSize: "0.8rem",
+                    textTransform: "uppercase",
+                    letterSpacing: "1px",
                   }}
                 >
-                  No hay usuarios registrados.
-                </td>
-              </tr>
+                  ← Anterior
+                </button>
+
+                <span style={{ fontSize: "0.85rem", color: "#544f46", fontWeight: "500" }}>
+                  Página <strong>{paginaUsuarios + 1}</strong> de{" "}
+                  <strong>{totalPaginasUsuarios}</strong>
+                </span>
+
+                <button
+                  disabled={paginaUsuarios + 1 >= totalPaginasUsuarios}
+                  onClick={() =>
+                    setPaginaUsuarios((prev) =>
+                      Math.min(totalPaginasUsuarios - 1, prev + 1)
+                    )
+                  }
+                  style={{
+                    padding: "10px 20px",
+                    backgroundColor: "transparent",
+                    color:
+                      paginaUsuarios + 1 >= totalPaginasUsuarios ? "#b5ab9a" : "#2c1810",
+                    border:
+                      "1px solid " +
+                      (paginaUsuarios + 1 >= totalPaginasUsuarios
+                        ? "#b5ab9a"
+                        : "#2c1810"),
+                    borderRadius: "2px",
+                    cursor:
+                      paginaUsuarios + 1 >= totalPaginasUsuarios
+                        ? "not-allowed"
+                        : "pointer",
+                    fontWeight: "600",
+                    fontSize: '0.8rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '1px'
+                  }}
+                >
+                  Siguiente →
+                </button>
+              </div>
             )}
-          </tbody>
-        </table>
-      </div>
-    )}
-  </>
-)}
+          </>
+        )}
 
       </div>
 
