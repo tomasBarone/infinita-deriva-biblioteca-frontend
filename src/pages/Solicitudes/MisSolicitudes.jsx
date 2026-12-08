@@ -1,4 +1,4 @@
- import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { obtenerMisOrdenes } from "../../services/ordenService";
 import "./MisSolicitudes.css";
 
@@ -44,7 +44,12 @@ export default function MisSolicitudes() {
     setError("");
     try {
       const data = await obtenerMisOrdenes();
-      setOrdenes(Array.isArray(data) ? data : []);
+      const listaOrdenes = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.content)
+        ? data.content
+        : [];
+      setOrdenes(listaOrdenes);
     } catch (err) {
       console.error("Error al obtener órdenes del usuario:", err);
       setError(
