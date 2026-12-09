@@ -34,7 +34,20 @@ export const rechazarOrden = async (id) => {
 };
 
 
-export const obtenerMisOrdenes = async () => {
-  const response = await api.get("/ordenes/ordenes-usuario");
+export const obtenerMisOrdenes = async (page = 0, size = 10) => {
+  const response = await api.get("/ordenes/ordenes-usuario", {
+    params: { page, size },
+  });
+  return response.data;
+};
+
+
+export const devolverOrden = async (id) => {
+  const response = await api.patch(`/ordenes/${id}/devolver`);
+  return response.data;
+};
+
+export const obtenerCupoOrdenes = async () => {
+  const response = await api.get("/ordenes/cupo");
   return response.data;
 };
