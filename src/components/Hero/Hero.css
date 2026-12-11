@@ -1,5 +1,3 @@
-
-
 .reveal-wrapper {
     overflow: hidden;
     display: block;
@@ -9,12 +7,10 @@
     display: block;
     opacity: 0;
     transform: translateY(110%) scale(0.95);
-    /* animation-fill-mode: forwards asegura que se quede visible al terminar */
     animation: harvardReveal 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     will-change: transform, opacity;
 }
 
-/* Animación de emergencia desde el fondo */
 @keyframes harvardReveal {
     0% {
         opacity: 0;
@@ -26,69 +22,64 @@
     }
 }
 
-/* Escalado de tiempos (Delays) para la entrada progresiva */
 .delay-1 { animation-delay: 0.15s; }
 .delay-2 { animation-delay: 0.35s; }
 .delay-3 { animation-delay: 0.55s; }
 .delay-4 { animation-delay: 0.75s; }
 
-/* Auxiliares Flexbox para mantener los botones y los libros alineados */
+/* Auxiliares Flexbox */
 .flex-cta {
     display: flex;
+    flex-wrap: wrap;
     gap: 16px;
     align-items: center;
 }
 
-.flex-books {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
+/* Contenedor general */
+.hero-wrapper {
+    width: 100%;
+    overflow-x: hidden;
 }
 
-/* Contenedor general */
 .hero-section {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 60px 80px;
-    max-width: 1400px;
+    min-height: calc(100dvh - var(--navbar-height, 90px));
+    max-width: 1440px;
     margin: 0 auto;
-    
+    padding: clamp(40px, 6vw, 80px) clamp(20px, 6vw, 80px);
     gap: 40px;
-    height: calc(100dvh - var(--navbar-height));
-         
+    box-sizing: border-box;
 }
 
-
-/* --- COLUMNA IZQUIERDA --- */
+/* --- COLUMNA DE CONTENIDO --- */
 .hero-content-left {
     flex: 1;
-    max-width: 580px;
+    max-width: 640px;
     text-align: left;
-    margin: 0 30px 80px 0;
+    margin: 0 0 32px 0;
 }
 
 .hero-badge {
-    font-family: system-ui, sans-serif;
-    font-size: 0.7rem;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: clamp(0.65rem, 1vw, 0.72rem);
     text-transform: uppercase;
     letter-spacing: 2.5px;
     color: #8a7a6e;
     font-weight: 600;
     display: block;
-    margin-bottom: 24px;
+    margin-bottom: clamp(16px, 2.5vw, 24px);
 }
-
-
 
 .hero-main-title {
     font-family: "Playfair Display", "Georgia", serif;
-    font-size: 4rem;
-    line-height: 1.1;
+    font-size: clamp(2.2rem, 5.2vw, 4.25rem);
+    line-height: 1.08;
     color: #1a1a1a;
     font-weight: 400;
-    margin: 0 0 35px 0;
-    letter-spacing: -2px;
+    margin: 0 0 clamp(20px, 3vw, 35px) 0;
+    letter-spacing: -0.03em;
     width: 100%;
 }
 
@@ -99,43 +90,48 @@
 
 .hero-description {
     font-family: system-ui, -apple-system, sans-serif;
-    font-size: 1.05rem;
-    line-height: 1.6;
+    font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+    line-height: 1.65;
     color: #4a423a;
     font-weight: 500;
-    margin-bottom: 36px;
-    
-    max-width: 480px;
-   
+    margin: 0 0 clamp(26px, 3.5vw, 36px) 0;
+    max-width: 520px;
 }
 
 /* Botones */
 .hero-cta-group {
     display: flex;
-    gap: 16px;
     align-items: center;
+    width: 100%;
 }
 
-.btn-primary {
-    background-color: #5c3826;
-    color: #fdfbf7;
-    border: none;
+.btn-primary,
+.btn-secondary {
     padding: 14px 28px;
-    font-family: system-ui, sans-serif;
+    font-family: system-ui, -apple-system, sans-serif;
     font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.5px;
     border-radius: 30px;
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    transition: background-color 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    white-space: nowrap;
+}
+
+.btn-primary {
+    background-color: #5c3826;
+    color: #fdfbf7;
+    border: 1px solid #5c3826;
 }
 
 .btn-primary:hover {
     background-color: #44281a;
+    border-color: #44281a;
 }
 
 .btn-primary .btn-arrow {
@@ -146,15 +142,6 @@
     background-color: transparent;
     color: #1a1a1a;
     border: 1px solid #e2dacb;
-    padding: 14px 28px;
-    font-family: system-ui, sans-serif;
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    border-radius: 30px;
-    cursor: pointer;
-    transition: all 0.2s ease;
 }
 
 .btn-secondary:hover {
@@ -162,63 +149,92 @@
     border-color: #c4b59f;
 }
 
+/* --- LAPTOPS COMPACTAS Y TABLETS HORIZONTALES --- */
+@media (max-width: 1024px) {
+    .hero-section {
+        min-height: auto;
+        padding: 64px 36px;
+    }
 
+    .hero-content-left {
+        max-width: 580px;
+        margin-bottom: 0;
+    }
+}
 
-
-/* --- ADAPTACIÓN RESPONSIVE (MÓVIL Y TABLET) --- */
-@media (max-width: 968px) {
+/* --- TABLETS VERTICALES Y CELULARES --- */
+@media (max-width: 768px) {
     .hero-section {
         flex-direction: column;
-        padding: 40px 20px;
-        gap: 32px;
+        justify-content: center;
+        padding: 48px 20px 56px 20px;
+        gap: 28px;
         text-align: center;
     }
 
     .hero-content-left {
         max-width: 100%;
+        width: 100%;
         text-align: center;
+        margin: 0;
     }
 
-    .hero-main-title {
-        font-size: 2.6rem;
-        letter-spacing: -0.5px;
+    .hero-badge {
+        letter-spacing: 2px;
     }
 
     .hero-description {
-        max-width: 100%;
-        margin: 0 auto 28px auto;
+        max-width: 92%;
+        margin-left: auto;
+        margin-right: auto;
     }
 
     .hero-cta-group {
+        justify-content: center;
+    }
+
+    .flex-cta {
         flex-direction: column;
         width: 100%;
+        max-width: 360px;
+        margin: 0 auto;
+        gap: 12px;
     }
 
-    .btn-primary, .btn-secondary {
+    .btn-primary,
+    .btn-secondary {
         width: 100%;
-        justify-content: center;
+    }
+}
+
+/* --- CELULARES CHICOS (<= 420px) --- */
+@media (max-width: 420px) {
+    .hero-section {
+        padding: 36px 16px 44px 16px;
     }
 
-    .hero-books-right {
-        justify-content: center;
-        padding-left: 0;
-        width: 100%;
-        overflow-x: auto;
-        padding-bottom: 20px;
+    .hero-badge {
+        font-size: 0.62rem;
+        letter-spacing: 1.6px;
     }
 
-    .book-card-spine {
-        width: 110px;
-        height: 190px;
-        padding: 15px 12px;
+    .hero-main-title {
+        font-size: 2rem;
     }
 
-    .book-title {
-        font-size: 1rem;
-        margin: 20px 0 auto 0;
+    .btn-primary,
+    .btn-secondary {
+        padding: 13px 20px;
+        font-size: 0.75rem;
+        letter-spacing: 1.2px;
     }
+}
 
-    .book-candido, .book-cumbres {
-        transform: translateY(0px); /* En mobile alineamos la estantería horizontalmente */
+/* --- ACCESIBILIDAD: REDUCCIÓN DE MOVIMIENTO --- */
+@media (prefers-reduced-motion: reduce) {
+    .reveal-item {
+        opacity: 1;
+        transform: none;
+        animation: none;
     }
 }
