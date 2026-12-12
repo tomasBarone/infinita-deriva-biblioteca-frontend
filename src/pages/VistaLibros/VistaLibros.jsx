@@ -264,15 +264,10 @@ const VistaLibros = () => {
         ) : (
           <>
            
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-              gap: '40px 24px',
-              alignItems: 'start'
-            }}>
-              {listaLibros.length > 0 ? (
-                listaLibros.map((libro) => {
-                  const anioMostrado = libro.anioPublicacion || libro.ano || '2024';
+           <div className="catalogo-libros-grid">
+  {listaLibros.length > 0 ? (
+    listaLibros.map((libro) => {
+      const anioMostrado = libro.anioPublicacion || libro.ano || '2024'
 
                   return (
                     <Link 
