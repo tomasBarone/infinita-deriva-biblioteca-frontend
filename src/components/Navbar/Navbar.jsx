@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext'; 
+import { useAuth } from '../../context/AuthContext';
 import SearchOverlay from '../SearchOverlay/SearchOverlay';
 import './Navbar.css';
 
@@ -9,81 +9,120 @@ function Navbar({ onToggleMenu }) {
     const navigate = useNavigate();
     const [searchOpen, setSearchOpen] = useState(false);
     const [cantidadReservas, setCantidadReservas] = useState(0);
+    const [mobileNavOpen, setMobileNavOpen] = useState(false);
+    const [mobileSeccionAbierta, setMobileSeccionAbierta] = useState(null);
     const navRef = useRef(null);
-    
+
     const [menuAbierto, setMenuAbierto] = useState(null);
-   useEffect(() => {
-    const actualizarContador = () => {
-        const usuarioKey = user?.sub || user?.username;
-        if (!usuarioKey) {
-            setCantidadReservas(0);
-            return;
-        }
-        const pendientes = JSON.parse(localStorage.getItem(`reservas_pendientes_${usuarioKey}`)) || [];
-        const total = pendientes.reduce((acc, item) => acc + (item.cantidad || 1), 0);
-        setCantidadReservas(total);
-    };
 
-    actualizarContador();
-    window.addEventListener('storage', actualizarContador);
-    window.addEventListener('reservas_updated', actualizarContador);
+    useEffect(() => {
+        const actualizarContador = () => {
+            const usuarioKey = user?.sub || user?.username;
+            if (!usuarioKey) {
+                setCantidadReservas(0);
+                return;
+            }
+            const pendientes = JSON.parse(localStorage.getItem(`reservas_pendientes_${usuarioKey}`)) || [];
+            const total = pendientes.reduce((acc, item) => acc + (item.cantidad || 1), 0);
+            setCantidadReservas(total);
+        };
 
-    const handleClickOutside = (event) => {
-        if (navRef.current && !navRef.current.contains(event.target)) {
-            setMenuAbierto(null);
-        }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
+        actualizarContador();
+        window.addEventListener('storage', actualizarContador);
+        window.addEventListener('reservas_updated', actualizarContador);
 
-    return () => {
-        window.removeEventListener('storage', actualizarContador);
-        window.removeEventListener('reservas_updated', actualizarContador);
-        document.removeEventListener('mousedown', handleClickOutside);
+        const handleClickOutside = (event) => {
+            if (navRef.current && !navRef.current.contains(event.target)) {
+                setMenuAbierto(null);
+                setMobileNavOpen(false);
+                setMobileSeccionAbierta(null);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+
+        return () => {
+            window.removeEventListener('storage', actualizarContador);
+            window.removeEventListener('reservas_updated', actualizarContador);
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [user]);
+
+    const cerrarTodo = () => {
+        setMenuAbierto(null);
+        setMobileNavOpen(false);
+        setMobileSeccionAbierta(null);
     };
-}, [user])
 
     const handleToggleMenu = (menuName) => {
         setMenuAbierto(prev => (prev === menuName ? null : menuName));
     };
 
-const handleLogout = () => {
-    cerrarSesion();
-    localStorage.removeItem('nombreUsuario');
-    setCantidadReservas(0);
-    setMenuAbierto(null);
-    window.dispatchEvent(new Event('reservas_updated'));
-    navigate('/login');
-};
+    const handleToggleMobileNav = () => {
+        setMobileNavOpen(prev => {
+            const siguiente = !prev;
+            if (!siguiente) {
+                setMobileSeccionAbierta(null);
+            }
+            return siguiente;
+        });
+    };
+
+    const handleToggleMobileSeccion = (seccion) => {
+        setMobileSeccionAbierta(prev => (prev === seccion ? null : seccion));
+    };
+
+    const handleLogout = () => {
+        cerrarSesion();
+        localStorage.removeItem('nombreUsuario');
+        setCantidadReservas(0);
+        cerrarTodo();
+        window.dispatchEvent(new Event('reservas_updated'));
+        navigate('/login');
+    };
 
     const esAdmin = Boolean(
-        user?.roles?.includes('ROLE_ADMIN') || 
+        user?.roles?.includes('ROLE_ADMIN') ||
         user?.role === 'ROLE_ADMIN' ||
         user?.authorities?.some(a => a.authority === 'ROLE_ADMIN')
     );
 
     const nombreUsuario = localStorage.getItem('nombreUsuario') || user?.sub || user?.username || 'Lector';
-    const userIdFicha = user?.id || localStorage.getItem('userId') || '0042';
 
     return (
         <div ref={navRef} className="navbar-wrapper">
             <header className="navbar-header">
-               
-                <div onClick={onToggleMenu} className="navbar-menu-trigger">
+                {/* IZQUIERDA: DISPARADOR MENÚ CORRIENTES */}
+                <div
+                    onClick={() => {
+                        cerrarTodo();
+                        onToggleMenu?.();
+                    }}
+                    className="navbar-menu-trigger"
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            cerrarTodo();
+                            onToggleMenu?.();
+                        }
+                    }}
+                >
                     <span className="navbar-menu-icon">☰</span>
                     <span className="navbar-menu-text">CORRIENTES LITERARIAS</span>
                 </div>
 
-                
-                <Link to="/" className="navbar-logo-link" onClick={() => setMenuAbierto(null)}>
+                {/* CENTRO: MARCA EDITORIAL */}
+                <Link to="/" className="navbar-logo-link" onClick={cerrarTodo}>
                     <h1 className="navbar-logo-title">Infinita Deriva</h1>
                     <h3 className="navbar-logo-subtitle">Una biblioteca para lectores curiosos</h3>
                 </Link>
 
-                
+                {/* DERECHA (DESKTOP): OPCIONES SUPERIORES */}
                 <div className="navbar-utils-inline">
                     <div className="nav-dropdown-container">
-                        <button 
-                            type="button" 
+                        <button
+                            type="button"
                             className={`nav-text-btn ${menuAbierto === 'salas' ? 'active' : ''}`}
                             onClick={() => handleToggleMenu('salas')}
                         >
@@ -92,8 +131,8 @@ const handleLogout = () => {
                     </div>
 
                     <div className="nav-dropdown-container">
-                        <button 
-                            type="button" 
+                        <button
+                            type="button"
                             className={`nav-text-btn ${menuAbierto === 'pase' ? 'active' : ''}`}
                             onClick={() => handleToggleMenu('pase')}
                         >
@@ -103,9 +142,9 @@ const handleLogout = () => {
 
                     <span className="nav-sep">|</span>
 
-                    <button 
-                        type="button" 
-                        onClick={() => { setSearchOpen(true); setMenuAbierto(null); }} 
+                    <button
+                        type="button"
+                        onClick={() => { setSearchOpen(true); cerrarTodo(); }}
                         className="nav-text-btn"
                     >
                         BUSCAR
@@ -115,7 +154,7 @@ const handleLogout = () => {
 
                     {user ? (
                         <div className="nav-dropdown-container">
-                            <button 
+                            <button
                                 type="button"
                                 className={`nav-text-btn socio-trigger ${menuAbierto === 'usuario' ? 'active' : ''}`}
                                 onClick={() => handleToggleMenu('usuario')}
@@ -124,14 +163,122 @@ const handleLogout = () => {
                             </button>
                         </div>
                     ) : (
-                        <Link to="/login" className="nav-text-btn socio-trigger" onClick={() => setMenuAbierto(null)}>
+                        <Link to="/login" className="nav-text-btn socio-trigger" onClick={cerrarTodo}>
                             ACCESO SOCIO
                         </Link>
                     )}
                 </div>
+
+                {/* ACCIONES RÁPIDAS EN MOBILE */}
+                <div className="navbar-mobile-actions">
+                    <button
+                        type="button"
+                        onClick={() => { setSearchOpen(true); cerrarTodo(); }}
+                        className="mobile-icon-btn"
+                        aria-label="Buscar"
+                    >
+                        🔍
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleToggleMobileNav}
+                        className="mobile-menu-btn"
+                        aria-expanded={mobileNavOpen}
+                        aria-label="Abrir menú de navegación"
+                    >
+                        {mobileNavOpen ? '✕' : 'Menú'}
+                    </button>
+                </div>
             </header>
 
-            
+            {/* MENÚ DESPLEGABLE EN MOBILE (ACORDEONES CERRADOS POR DEFECTO) */}
+            {mobileNavOpen && (
+                <nav className="mobile-nav-drawer" aria-label="Navegación móvil">
+                    <div className="mobile-accordion-item">
+                        <button
+                            type="button"
+                            className={`mobile-accordion-trigger ${mobileSeccionAbierta === 'salas' ? 'open' : ''}`}
+                            onClick={() => handleToggleMobileSeccion('salas')}
+                            aria-expanded={mobileSeccionAbierta === 'salas'}
+                        >
+                            <span>Salas & Sede</span>
+                            <span className="mobile-accordion-arrow">
+                                {mobileSeccionAbierta === 'salas' ? '∧' : '∨'}
+                            </span>
+                        </button>
+                        {mobileSeccionAbierta === 'salas' && (
+                            <div className="mobile-accordion-panel">
+                                <Link to="/salas/generales" onClick={cerrarTodo}>Salas Generales de Lectura</Link>
+                                <Link to="/salas/investigacion" onClick={cerrarTodo}>Mesas de Investigación Silenciosa</Link>
+                                <Link to="/salas/cafe" onClick={cerrarTodo}>Gabinete y Café de Lectores</Link>
+                                <Link to="/salas/sede" onClick={cerrarTodo}>Horarios y Ubicación de Sede</Link>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="mobile-accordion-item">
+                        <button
+                            type="button"
+                            className={`mobile-accordion-trigger ${mobileSeccionAbierta === 'pase' ? 'open' : ''}`}
+                            onClick={() => handleToggleMobileSeccion('pase')}
+                            aria-expanded={mobileSeccionAbierta === 'pase'}
+                        >
+                            <span>Pase Lector</span>
+                            <span className="mobile-accordion-arrow">
+                                {mobileSeccionAbierta === 'pase' ? '∧' : '∨'}
+                            </span>
+                        </button>
+                        {mobileSeccionAbierta === 'pase' && (
+                            <div className="mobile-accordion-panel">
+                                <Link to="/pase-lector" onClick={cerrarTodo}>¿Cómo obtener el Pase Lector?</Link>
+                                <Link to="/pase-lector/reglamento" onClick={cerrarTodo}>Reglamento de Préstamos (14 Días)</Link>
+                                <Link to="/pase-lector/manuscritos" onClick={cerrarTodo}>Acceso a Fondos y Manuscritos Raros</Link>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="mobile-accordion-item">
+                        <button
+                            type="button"
+                            className={`mobile-accordion-trigger ${mobileSeccionAbierta === 'cuenta' ? 'open' : ''}`}
+                            onClick={() => handleToggleMobileSeccion('cuenta')}
+                            aria-expanded={mobileSeccionAbierta === 'cuenta'}
+                        >
+                            <span>
+                                {user
+                                    ? `Socio: ${nombreUsuario}${cantidadReservas > 0 ? ` (${cantidadReservas})` : ''}`
+                                    : 'Cuenta'}
+                            </span>
+                            <span className="mobile-accordion-arrow">
+                                {mobileSeccionAbierta === 'cuenta' ? '∧' : '∨'}
+                            </span>
+                        </button>
+                        {mobileSeccionAbierta === 'cuenta' && (
+                            <div className="mobile-accordion-panel">
+                                {user ? (
+                                    <>
+                                        <Link to="/reservas" onClick={cerrarTodo}>
+                                            Solicitudes de Préstamo {cantidadReservas > 0 ? `(${cantidadReservas})` : ''}
+                                        </Link>
+                                        <Link to="/biblioteca" onClick={cerrarTodo}>Cuaderno de Lecturas</Link>
+                                        <Link to="/mis-ordenes" onClick={cerrarTodo}>Mis Solicitudes</Link>
+                                        {esAdmin && (
+                                            <Link to="/admin" onClick={cerrarTodo}>Panel de Gestión Académica</Link>
+                                        )}
+                                        <button type="button" onClick={handleLogout} className="mobile-logout-btn">
+                                            Cerrar sesión activa →
+                                        </button>
+                                    </>
+                                ) : (
+                                    <Link to="/login" onClick={cerrarTodo}>Acceso Socio</Link>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </nav>
+            )}
+
+            {/* DRAWER LATERAL DESKTOP / TABLET */}
             {menuAbierto && (
                 <>
                     <div className="dropdown-overlay-backdrop" onClick={() => setMenuAbierto(null)} />
@@ -140,7 +287,6 @@ const handleLogout = () => {
                         {menuAbierto === 'salas' && (
                             <div className="drawer-content-inner-general fade-in-content">
                                 <div className="drawer-main-col">
-                                   
                                     <div className="drawer-links-grid">
                                         <Link to="/salas/generales" onClick={() => setMenuAbierto(null)}>Salas Generales de Lectura</Link>
                                         <Link to="/salas/investigacion" onClick={() => setMenuAbierto(null)}>Mesas de Investigación Silenciosa</Link>
@@ -154,7 +300,6 @@ const handleLogout = () => {
                         {menuAbierto === 'pase' && (
                             <div className="drawer-content-inner fade-in-content">
                                 <div className="drawer-main-col">
-                                  
                                     <div className="drawer-links-grid">
                                         <Link to="/pase-lector" onClick={() => setMenuAbierto(null)}>¿Cómo obtener el Pase Lector?</Link>
                                         <Link to="/pase-lector/reglamento" onClick={() => setMenuAbierto(null)}>Reglamento de Préstamos (14 Días)</Link>
@@ -166,26 +311,17 @@ const handleLogout = () => {
 
                         {menuAbierto === 'usuario' && (
                             <div className="drawer-content-inner fade-in-content">
-                             
-                              
-
-                              
                                 <div className="drawer-main-col">
-                                   
                                     <div className="drawer-links-grid">
-                                      
-                                            <>
-                                                <Link to="/reservas" onClick={() => setMenuAbierto(null)}>
-                                                    Solicitudes de Préstamo {cantidadReservas > 0 ? `(${cantidadReservas})` : ''}
-                                                </Link>
-                                                <Link to="/biblioteca" onClick={() => setMenuAbierto(null)}>
-                                                    Cuaderno de Lecturas
-                                                </Link>
-                                                <Link to="/mis-ordenes" onClick={() => setMenuAbierto(null)}>
-                                                    Mis Solicitudes
-                                                </Link>
-                                            </>
-                                      
+                                        <Link to="/reservas" onClick={() => setMenuAbierto(null)}>
+                                            Solicitudes de Préstamo {cantidadReservas > 0 ? `(${cantidadReservas})` : ''}
+                                        </Link>
+                                        <Link to="/biblioteca" onClick={() => setMenuAbierto(null)}>
+                                            Cuaderno de Lecturas
+                                        </Link>
+                                        <Link to="/mis-ordenes" onClick={() => setMenuAbierto(null)}>
+                                            Mis Solicitudes
+                                        </Link>
                                         {esAdmin && (
                                             <Link to="/admin" onClick={() => setMenuAbierto(null)}>
                                                 Panel de Gestión Académica
@@ -194,7 +330,6 @@ const handleLogout = () => {
                                     </div>
                                 </div>
 
-                                {/* Acción de cierre de sesión */}
                                 <div>
                                     <button type="button" onClick={handleLogout} className="nav-text-btn sesion">
                                         CERRAR SESIÓN ACTIVA →
