@@ -3,6 +3,9 @@
   top: 0;
   left: 0;
   width: 100%;
+  height: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   z-index: 1000;
   background-color: #faf4e9c9;
   box-sizing: border-box;
@@ -13,12 +16,14 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 45px;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 clamp(24px, 3.5vw, 64px);
   height: 105px;
-  background-color: #faf4e9c9;
+  background-color: transparent;
   border-bottom: none;
   box-sizing: border-box;
-  gap: 12px;
+  gap: 16px;
 }
 
 /* IZQUIERDA: DISPARADOR MENÚ CORRIENTES */
@@ -40,7 +45,7 @@
 }
 
 .navbar-menu-text {
-  font-size: 0.85rem;
+  font-size: clamp(0.75rem, 0.9vw, 0.85rem);
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -56,13 +61,13 @@
   text-decoration: none;
   text-align: center;
   z-index: 1;
-  max-width: 340px;
+  max-width: 360px;
 }
 
 .navbar-logo-title {
   margin: 15px 0 0 0;
   font-family: "Playfair Display", Georgia, serif;
-  font-size: 2rem;
+  font-size: clamp(1.75rem, 2.2vw, 2.2rem);
   font-weight: 500;
   color: #2c1810;
   letter-spacing: 0.5px;
@@ -74,7 +79,7 @@
   padding: 1px 0 0 0;
   font-family: "Luxurious Script", cursive;
   font-weight: lighter;
-  font-size: 1.75rem;
+  font-size: clamp(1.5rem, 1.9vw, 1.85rem);
   color: #000000;
   white-space: nowrap;
 }
@@ -84,15 +89,17 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: clamp(14px, 1.6vw, 24px);
   z-index: 1000;
   border-bottom: 1px solid #5c4a235d;
   padding-bottom: 10px;
-  flex-shrink: 0;
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .nav-dropdown-container {
   position: relative;
+  min-width: 0;
 }
 
 .nav-text-btn {
@@ -100,7 +107,7 @@
   background: none;
   border: none;
   font-family: system-ui, -apple-system, sans-serif;
-  font-size: 0.82rem;
+  font-size: clamp(0.74rem, 0.85vw, 0.84rem);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -112,10 +119,17 @@
   text-decoration: none;
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
+}
+
+.socio-trigger {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sesion {
-  margin-left: 120px;
+  margin-left: clamp(24px, 6vw, 120px);
 }
 
 .nav-text-btn::after {
@@ -128,9 +142,8 @@
   background-color: #5c4a235d;
   transform: scaleX(0);
   transform-origin: left;
-
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
-
 
 .nav-text-btn:hover::after,
 .nav-text-btn.active::after {
@@ -142,10 +155,10 @@
   color: #1a1917;
 }
 
-
 .nav-sep {
   color: #d4cebe;
   font-size: 0.85rem;
+  flex-shrink: 0;
 }
 
 /* BOTONES MOBILE (OCULTOS EN DESKTOP) */
@@ -154,6 +167,7 @@
   align-items: center;
   gap: 8px;
   z-index: 3;
+  flex-shrink: 0;
 }
 
 .mobile-icon-btn,
@@ -194,6 +208,8 @@
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
   max-height: calc(100dvh - 76px);
   overflow-y: auto;
+  box-sizing: border-box;
+  width: 100%;
 }
 
 .mobile-accordion-item {
@@ -322,7 +338,8 @@
   to { opacity: 1; }
 }
 
-.drawer-content-inner {
+.drawer-content-inner,
+.drawer-content-inner-general {
   display: flex;
   flex-direction: column;
   gap: 32px;
@@ -372,12 +389,32 @@
   transform: scaleX(1);
 }
 
-/* --- LAPTOPS COMPACTAS / TABLETS HORIZONTALES (<= 1280px) --- */
-@media (max-width: 1280px) {
+/* --- LAPTOPS COMPACTAS / TABLETS HORIZONTALES (<= 1366px) --- */
+@media (max-width: 1366px) {
+  .navbar-header {
+    padding: 0 24px;
+    gap: 10px;
+  }
+
+  .navbar-utils-inline {
+    gap: 12px;
+  }
+
+  .nav-text-btn {
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+  }
+
+  .socio-trigger {
+    max-width: 175px;
+  }
+}
+
+@media (max-width: 1180px) {
   .navbar-header {
     height: auto;
     min-height: 92px;
-    padding: 12px 24px;
+    padding: 12px 20px;
     flex-wrap: wrap;
   }
 
@@ -395,7 +432,7 @@
   }
 
   .navbar-utils-inline {
-    gap: 14px;
+    gap: 12px;
     padding-bottom: 6px;
   }
 
@@ -414,6 +451,8 @@
   }
 
   .navbar-logo-link {
+    position: static;
+    transform: none;
     order: 0;
     width: auto;
     max-width: 55%;
@@ -422,6 +461,7 @@
   }
 
   .navbar-logo-title {
+    margin-top: 0;
     font-size: 1.25rem;
     letter-spacing: 0.2px;
   }
@@ -445,6 +485,7 @@
   .dropdown-drawer-panel {
     width: 100%;
     min-width: 0;
+    max-width: 100%;
     padding: 28px 20px;
   }
 

@@ -6,7 +6,7 @@
   overflow: hidden;
 }
 
-/* variante exclusiva para ocupar toda la pantalla en las páginas institucionales */
+
 .parallax-section-container.parallax-full-screen {
   height: 100vh;
   margin-top: -65px;
@@ -14,7 +14,7 @@
   box-sizing: border-box;
 }
 
-/* Imagen fija que genera el efecto al hacer scroll */
+
 .parallax-bg-fixed {
   position: relative;
   width: 100%;
@@ -28,7 +28,7 @@
   justify-content: center;
 }
 
-/* Sombra suave opcional para legibilidad del texto sobre la foto */
+
 .parallax-bg-fixed::before {
   content: '';
   position: absolute;
