@@ -15,6 +15,7 @@ function Navbar({ onToggleMenu }) {
 
     const [menuAbierto, setMenuAbierto] = useState(null);
 
+    // contador de reservas 
     useEffect(() => {
         const actualizarContador = () => {
             const usuarioKey = user?.sub || user?.username;
@@ -47,6 +48,27 @@ function Navbar({ onToggleMenu }) {
         };
     }, [user]);
 
+    // 2. Limpieza automática al cambiar entre vista móvil/compacta y escritorio (1440px)
+    useEffect(() => {
+        const mediaQuery = window.matchMedia('(max-width: 1440px)');
+
+        const handleViewportChange = (e) => {
+            if (e.matches) {
+                setMenuAbierto(null);
+            } else {
+                setMobileNavOpen(false);
+                setMobileSeccionAbierta(null);
+            }
+        };
+
+        handleViewportChange(mediaQuery);
+        mediaQuery.addEventListener('change', handleViewportChange);
+
+        return () => {
+            mediaQuery.removeEventListener('change', handleViewportChange);
+        };
+    }, []);
+
     const cerrarTodo = () => {
         setMenuAbierto(null);
         setMobileNavOpen(false);
@@ -54,10 +76,15 @@ function Navbar({ onToggleMenu }) {
     };
 
     const handleToggleMenu = (menuName) => {
+        setMobileNavOpen(false);
+        setMobileSeccionAbierta(null);
+        setSearchOpen(false);
         setMenuAbierto(prev => (prev === menuName ? null : menuName));
     };
 
     const handleToggleMobileNav = () => {
+        setMenuAbierto(null);
+        setSearchOpen(false);
         setMobileNavOpen(prev => {
             const siguiente = !prev;
             if (!siguiente) {
@@ -120,10 +147,6 @@ function Navbar({ onToggleMenu }) {
 
                 {/* DERECHA (DESKTOP): OPCIONES SUPERIORES */}
                 <div className="navbar-utils-inline">
-
-
-
-                    
                     <div className="nav-dropdown-container">
                         <button
                             type="button"
@@ -285,17 +308,17 @@ function Navbar({ onToggleMenu }) {
             {/* DRAWER LATERAL DESKTOP / TABLET */}
             {menuAbierto && (
                 <>
-                    <div className="dropdown-overlay-backdrop" onClick={() => setMenuAbierto(null)} />
+                    <div className="dropdown-overlay-backdrop" onClick={cerrarTodo} />
 
                     <div className="dropdown-drawer-panel">
                         {menuAbierto === 'salas' && (
                             <div className="drawer-content-inner-general fade-in-content">
                                 <div className="drawer-main-col">
                                     <div className="drawer-links-grid">
-                                        <Link to="/salas/generales" onClick={() => setMenuAbierto(null)}>Salas Generales de Lectura</Link>
-                                        <Link to="/salas/investigacion" onClick={() => setMenuAbierto(null)}>Mesas de Investigación Silenciosa</Link>
-                                        <Link to="/salas/cafe" onClick={() => setMenuAbierto(null)}>Gabinete y Café de Lectores</Link>
-                                        <Link to="/salas/sede" onClick={() => setMenuAbierto(null)}>Horarios y Ubicación de Sede</Link>
+                                        <Link to="/salas/generales" onClick={cerrarTodo}>Salas Generales de Lectura</Link>
+                                        <Link to="/salas/investigacion" onClick={cerrarTodo}>Mesas de Investigación Silenciosa</Link>
+                                        <Link to="/salas/cafe" onClick={cerrarTodo}>Gabinete y Café de Lectores</Link>
+                                        <Link to="/salas/sede" onClick={cerrarTodo}>Horarios y Ubicación de Sede</Link>
                                     </div>
                                 </div>
                             </div>
@@ -305,9 +328,9 @@ function Navbar({ onToggleMenu }) {
                             <div className="drawer-content-inner fade-in-content">
                                 <div className="drawer-main-col">
                                     <div className="drawer-links-grid">
-                                        <Link to="/pase-lector" onClick={() => setMenuAbierto(null)}>¿Cómo obtener el Pase Lector?</Link>
-                                        <Link to="/pase-lector/reglamento" onClick={() => setMenuAbierto(null)}>Reglamento de Préstamos (14 Días)</Link>
-                                        <Link to="/pase-lector/manuscritos" onClick={() => setMenuAbierto(null)}>Acceso a Fondos y Manuscritos Raros</Link>
+                                        <Link to="/pase-lector" onClick={cerrarTodo}>¿Cómo obtener el Pase Lector?</Link>
+                                        <Link to="/pase-lector/reglamento" onClick={cerrarTodo}>Reglamento de Préstamos (14 Días)</Link>
+                                        <Link to="/pase-lector/manuscritos" onClick={cerrarTodo}>Acceso a Fondos y Manuscritos Raros</Link>
                                     </div>
                                 </div>
                             </div>
@@ -317,17 +340,17 @@ function Navbar({ onToggleMenu }) {
                             <div className="drawer-content-inner fade-in-content">
                                 <div className="drawer-main-col">
                                     <div className="drawer-links-grid">
-                                        <Link to="/reservas" onClick={() => setMenuAbierto(null)}>
+                                        <Link to="/reservas" onClick={cerrarTodo}>
                                             Solicitudes de Préstamo {cantidadReservas > 0 ? `(${cantidadReservas})` : ''}
                                         </Link>
-                                        <Link to="/biblioteca" onClick={() => setMenuAbierto(null)}>
+                                        <Link to="/biblioteca" onClick={cerrarTodo}>
                                             Cuaderno de Lecturas
                                         </Link>
-                                        <Link to="/mis-ordenes" onClick={() => setMenuAbierto(null)}>
+                                        <Link to="/mis-ordenes" onClick={cerrarTodo}>
                                             Mis Solicitudes
                                         </Link>
                                         {esAdmin && (
-                                            <Link to="/admin" onClick={() => setMenuAbierto(null)}>
+                                            <Link to="/admin" onClick={cerrarTodo}>
                                                 Panel de Gestión Académica
                                             </Link>
                                         )}
