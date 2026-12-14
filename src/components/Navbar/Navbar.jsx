@@ -11,11 +11,10 @@ function Navbar({ onToggleMenu }) {
     const [cantidadReservas, setCantidadReservas] = useState(0);
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
     const [mobileSeccionAbierta, setMobileSeccionAbierta] = useState(null);
+    const [menuAbierto, setMenuAbierto] = useState(null);
     const navRef = useRef(null);
 
-    const [menuAbierto, setMenuAbierto] = useState(null);
-
-    // contador de reservas 
+    // 1. Contador de reservas y clic fuera
     useEffect(() => {
         const actualizarContador = () => {
             const usuarioKey = user?.sub || user?.username;
@@ -186,7 +185,7 @@ function Navbar({ onToggleMenu }) {
                                 className={`nav-text-btn socio-trigger ${menuAbierto === 'usuario' ? 'active' : ''}`}
                                 onClick={() => handleToggleMenu('usuario')}
                             >
-                                SOCIO: {nombreUsuario} {cantidadReservas > 0 ? `(${cantidadReservas})` : ''} {menuAbierto === 'usuario' ? '∧' : '∨'}
+                                CUENTA {menuAbierto === 'usuario' ? '∧' : '∨'}
                             </button>
                         </div>
                     ) : (
@@ -196,36 +195,63 @@ function Navbar({ onToggleMenu }) {
                     )}
                 </div>
 
-                {/* ACCIONES RÁPIDAS EN MOBILE */}
-                <div className="navbar-mobile-actions">
+                {/* BLOQUE DE ACCIONES AGRUPADAS (CORRIENTES / MENÚ / BUSCAR) */}
+                <div className="navbar-mobile-actions" role="group" aria-label="Acciones de navegación">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            cerrarTodo();
+                            onToggleMenu?.();
+                        }}
+                        className="mobile-action-tile is-primary"
+                        aria-label="Corrientes literarias"
+                        title="Corrientes literarias"
+                    >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                            <line x1="4" y1="6" x2="20" y2="6" />
+                            <line x1="4" y1="12" x2="20" y2="12" />
+                            <line x1="4" y1="18" x2="20" y2="18" />
+                        </svg>
+                    </button>
+
                     <button
                         type="button"
                         onClick={handleToggleMobileNav}
-                        className="mobile-menu-btn"
+                        className={`mobile-action-tile ${mobileNavOpen ? 'is-active' : ''}`}
                         aria-expanded={mobileNavOpen}
-                        aria-label="Abrir menú de navegación"
+                        aria-label="Menú de navegación"
+                        title="Menú"
                     >
-                        {mobileNavOpen ? '✕' : 'Menú'}
+                        {mobileNavOpen ? (
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                            </svg>
+                        ) : (
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <line x1="8" y1="6" x2="20" y2="6" />
+                                <line x1="8" y1="12" x2="20" y2="12" />
+                                <line x1="8" y1="18" x2="20" y2="18" />
+                                <circle cx="4" cy="6" r="1" fill="currentColor" stroke="none" />
+                                <circle cx="4" cy="12" r="1" fill="currentColor" stroke="none" />
+                                <circle cx="4" cy="18" r="1" fill="currentColor" stroke="none" />
+                            </svg>
+                        )}
                     </button>
+
                     <button
                         type="button"
-                        onClick={() => { setSearchOpen(true); cerrarTodo(); }}
-                        className="mobile-icon-btn"
+                        onClick={() => {
+                            setSearchOpen(true);
+                            cerrarTodo();
+                        }}
+                        className="mobile-action-tile"
                         aria-label="Buscar"
+                        title="Buscar"
                     >
-                        <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.75"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                        >
-                            <circle cx="11" cy="11" r="7.5" />
-                            <line x1="20.5" y1="20.5" x2="16.35" y2="16.35" />
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <line x1="20.5" y1="20.5" x2="16.2" y2="16.2" />
                         </svg>
                     </button>
                 </div>
@@ -284,11 +310,7 @@ function Navbar({ onToggleMenu }) {
                             onClick={() => handleToggleMobileSeccion('cuenta')}
                             aria-expanded={mobileSeccionAbierta === 'cuenta'}
                         >
-                            <span>
-                                {user
-                                    ? `Socio: ${nombreUsuario}${cantidadReservas > 0 ? ` (${cantidadReservas})` : ''}`
-                                    : 'Cuenta'}
-                            </span>
+                            <span>Cuenta</span>
                             <span className="mobile-accordion-arrow">
                                 {mobileSeccionAbierta === 'cuenta' ? '∧' : '∨'}
                             </span>
@@ -297,6 +319,9 @@ function Navbar({ onToggleMenu }) {
                             <div className="mobile-accordion-panel">
                                 {user ? (
                                     <>
+                                        <span className="mobile-reader-meta">
+                                            Socio · {nombreUsuario}{cantidadReservas > 0 ? ` (${cantidadReservas})` : ''}
+                                        </span>
                                         <Link to="/reservas" onClick={cerrarTodo}>
                                             Solicitudes de Préstamo {cantidadReservas > 0 ? `(${cantidadReservas})` : ''}
                                         </Link>
@@ -352,6 +377,9 @@ function Navbar({ onToggleMenu }) {
                         {menuAbierto === 'usuario' && (
                             <div className="drawer-content-inner fade-in-content">
                                 <div className="drawer-main-col">
+                                    <p className="drawer-reader-badge">
+                                        Socio · {nombreUsuario}{cantidadReservas > 0 ? ` (${cantidadReservas})` : ''}
+                                    </p>
                                     <div className="drawer-links-grid">
                                         <Link to="/reservas" onClick={cerrarTodo}>
                                             Solicitudes de Préstamo {cantidadReservas > 0 ? `(${cantidadReservas})` : ''}

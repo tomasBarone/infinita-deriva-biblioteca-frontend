@@ -31,8 +31,8 @@ function Hero({ onOpenSearch }) {
         <p className="hero-description">
           <span className="reveal-wrapper">
             <span className="reveal-item delay-3">
-              Recorremos cuatro siglos de literatura organizados por movimientos. 
-              Del barroco al realismo mágico, cada estantería cuenta una época.
+              Recorremos cuatro siglos de literatura organizados por corrientes literarias. 
+              
             </span>
           </span>
         </p>
