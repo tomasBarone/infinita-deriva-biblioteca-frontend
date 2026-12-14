@@ -48,3 +48,26 @@
   font-family: "Playfair Display", serif;
   font-style: italic;
 }
+
+@media (max-width: 768px) {
+  .catalogo-container {
+    padding: 16px 16px 48px 16px;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .catalogo-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 24px;
+    margin-bottom: 20px;
+    min-width: 0;
+  }
+
+  .catalogo-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    min-width: 0;
+  }
+}
