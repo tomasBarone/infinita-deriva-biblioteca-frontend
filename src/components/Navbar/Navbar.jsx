@@ -120,6 +120,10 @@ function Navbar({ onToggleMenu }) {
 
                 {/* DERECHA (DESKTOP): OPCIONES SUPERIORES */}
                 <div className="navbar-utils-inline">
+
+
+
+                    
                     <div className="nav-dropdown-container">
                         <button
                             type="button"
