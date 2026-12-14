@@ -151,10 +151,12 @@
 
 /* BOTONES MOBILE (OCULTOS EN DESKTOP) */
 .navbar-mobile-actions {
-  display: none;
+  display: none; /* se activa en @media (max-width: 1440px) */
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  z-index: 3;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .mobile-icon-btn,
@@ -168,12 +170,22 @@
 }
 
 .mobile-icon-btn {
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: 1px solid #d8cfc0;
+  border-radius: 50%;
+  color: #2c1810;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.95rem;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mobile-icon-btn:hover {
+  background-color: #efe7d8;
 }
 
 .mobile-menu-btn {

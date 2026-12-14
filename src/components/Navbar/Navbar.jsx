@@ -200,20 +200,33 @@ function Navbar({ onToggleMenu }) {
                 <div className="navbar-mobile-actions">
                     <button
                         type="button"
-                        onClick={() => { setSearchOpen(true); cerrarTodo(); }}
-                        className="mobile-icon-btn"
-                        aria-label="Buscar"
-                    >
-                        🔍
-                    </button>
-                    <button
-                        type="button"
                         onClick={handleToggleMobileNav}
                         className="mobile-menu-btn"
                         aria-expanded={mobileNavOpen}
                         aria-label="Abrir menú de navegación"
                     >
                         {mobileNavOpen ? '✕' : 'Menú'}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => { setSearchOpen(true); cerrarTodo(); }}
+                        className="mobile-icon-btn"
+                        aria-label="Buscar"
+                    >
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.75"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <circle cx="11" cy="11" r="7.5" />
+                            <line x1="20.5" y1="20.5" x2="16.35" y2="16.35" />
+                        </svg>
                     </button>
                 </div>
             </header>
