@@ -152,108 +152,6 @@
     border-color: #c4b59f;
 }
 
-/* --- LAPTOPS COMPACTAS Y TABLETS HORIZONTALES --- */
-@media (max-width: 1024px) {
-    .hero-section {
-        min-height: auto;
-        padding: 64px 36px;
-    }
-
-    .hero-content-left {
-        max-width: 580px;
-        margin-bottom: 0;
-    }
-}
-
-/* --- TABLETS VERTICALES Y CELULARES --- */
-@media (max-width: 768px) {
-    .hero-section {
-        flex-direction: column;
-        justify-content: center;
-        padding: 48px 20px 56px 20px;
-        gap: 28px;
-        text-align: center;
-    }
-
-    .hero-content-left {
-        max-width: 100%;
-        width: 100%;
-        text-align: center;
-        margin: 0;
-    }
-
-    .hero-badge {
-        letter-spacing: 2px;
-    }
-
-    .hero-description {
-        max-width: 92%;
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    .hero-cta-group {
-        justify-content: center;
-    }
-
-    .flex-cta {
-        flex-direction: column;
-        width: 100%;
-        max-width: 360px;
-        margin: 0 auto;
-        gap: 12px;
-    }
-
-    .btn-primary,
-    .btn-secondary {
-        width: 100%;
-    }
-}
-
-/* --- CELULARES CHICOS (<= 420px) --- */
-@media (max-width: 420px) {
-    .hero-section {
-        padding: 36px 16px 44px 16px;
-    }
-
-    .hero-badge {
-        font-size: 0.62rem;
-        letter-spacing: 1.6px;
-    }
-
-    .hero-main-title {
-        font-size: 2rem;
-    }
-
-    .btn-primary,
-    .btn-secondary {
-        padding: 13px 20px;
-        font-size: 0.75rem;
-        letter-spacing: 1.2px;
-    }
-}
-
-/* --- ACCESIBILIDAD: REDUCCIÓN DE MOVIMIENTO --- */
-@media (prefers-reduced-motion: reduce) {
-    .reveal-item {
-        opacity: 1;
-        transform: none;
-        animation: none;
-    }
-}
-
-/* --- LAPTOPS (<= 1366px) --- */
-@media (max-width: 1366px) {
-    .hero-section {
-        min-height: auto;
-        padding: clamp(32px, 4vw, 56px) clamp(24px, 4.5vw, 64px);
-    }
-
-    .hero-main-title {
-        font-size: clamp(2rem, 4vw, 3.5rem);
-    }
-}
-
 /* --- PANTALLAS MUY GRANDES (>= 1600px) --- */
 @media (min-width: 1600px) {
     .hero-section {
@@ -271,5 +169,141 @@
     .hero-description {
         font-size: 1.2rem;
         max-width: 60ch;
+    }
+}
+
+/* --- LAPTOPS (<= 1366px) --- */
+@media (max-width: 1366px) {
+    .hero-section {
+        min-height: auto;
+        padding: clamp(32px, 4vw, 56px) clamp(24px, 4.5vw, 64px);
+    }
+
+    .hero-main-title {
+        font-size: clamp(2.2rem, 4vw, 3.5rem);
+    }
+
+    .delay-2 {
+        font-size: 4rem;
+        
+    }
+
+    .delay-3{
+        font-size: 1.25rem;
+    }
+}
+
+/* --- LAPTOPS COMPACTAS Y TABLETS HORIZONTALES (<= 1024px) --- */
+@media (max-width: 1024px) {
+    .hero-section {
+        min-height: auto;
+        padding: 56px 36px;
+    }
+
+    .hero-content-left {
+        max-width: 580px;
+        margin-bottom: 0;
+    }
+
+    .delay-2 {
+        font-size: 4rem;
+        
+    }
+}
+
+/* --- TABLETS VERTICALES Y CELULARES (<= 768px) --- */
+@media (max-width: 768px) {
+    .hero-section {
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+        min-height: auto;
+        padding: 3px 2px 24px 20px;
+        gap: 18px;
+        text-align: center;
+    }
+
+    .hero-content-left {
+        max-width: 100%;
+        width: 100%;
+        text-align: center;
+        padding: 70px 20px 0 20px;
+    }
+
+    .hero-badge {
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+    }
+
+    .hero-main-title {
+        font-size: 4rem;
+        line-height: 1.2;
+        margin-bottom: 14px;
+        
+
+    }
+
+    .delay-2 {
+        font-size: 3rem;
+        
+    }
+
+    .hero-description {
+        max-width: 94%;
+        margin: 0 auto 18px auto;
+        font-size: 1rem;
+        line-height: 1.55;
+    }
+
+    .hero-cta-group {
+        justify-content: center;
+    }
+
+    .flex-cta {
+        flex-direction: column;
+        width: 100%;
+        max-width: 360px;
+        margin: 0 auto;
+        gap: 12px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        width: 100%;
+        
+    }
+}
+
+/* --- CELULARES CHICOS (<= 420px) --- */
+@media (max-width: 420px) {
+    .hero-section {
+        padding: 28px 16px 20px 16px;
+        gap: 14px;
+    }
+
+    .hero-badge {
+        font-size: 0.62rem;
+        letter-spacing: 1.6px;
+    }
+
+    .hero-main-title {
+        font-size: 2.18rem;
+        line-height: 1.1;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        padding: 13px 20px;
+        font-size: 0.75rem;
+        letter-spacing: 1.2px;
+    }
+}
+
+/* --- ACCESIBILIDAD: REDUCCIÓN DE MOVIMIENTO --- */
+@media (prefers-reduced-motion: reduce) {
+    .reveal-item {
+        opacity: 1;
+        transform: none;
+        animation: none;
     }
 }
