@@ -31,6 +31,7 @@ import ReglamentoPrestamos from './pages/PaseLector/Prestamos/ReglamentoPrestamo
 import AccesoManuscritos from './pages/PaseLector/Manuscritos/AccesoManuscritos.jsx';  
 import ScrollToTop from './components/ScrollToTop/ScrollToTop.jsx';
 import Solicitudes from './pages/Solicitudes/MisSolicitudes.jsx'
+import NotFound from './pages/NotFound.jsx';
 
 function App() {
   const [menuAbierto, setMenuAbierto] = useState(false);
@@ -100,7 +101,7 @@ function App() {
               <Route path="/pase-lector" element={<PaseLectorObtener />} />
               <Route path="/pase-lector/reglamento" element={<ReglamentoPrestamos />} />
               <Route path="/pase-lector/manuscritos" element={<AccesoManuscritos />} />
-           
+              <Route path="*" element={<NotFound />} />
             {/* RUTA PROTEGIDA PARA CUALQUIER USUARIO AUTENTICADO */}
               <Route path="/biblioteca" element={
                 <ProtectedRoute allowedRoles={['ROLE_USER', 'ROLE_ADMIN']}>
