@@ -24,13 +24,13 @@
     width: 100% !important;
 }
 
-/* LA PORTADA DEL LIBRO (Efecto Objeto Físico 3D) */
+
 .libro-card-portada {
     background: linear-gradient(135deg, #44403c 0%, #292524 100%);
     height: 320px !important; 
     width: 100% !important;    
-    border-radius: 3px 6px 6px 3px !important; /* Bordes levemente más rectos a la izquierda (lomo) y curvos a la derecha */
-    padding: 24px 20px 24px 28px !important; /* Más margen a la izquierda para respetar el lomo */
+    border-radius: 3px 6px 6px 3px !important; 
+    padding: 24px 20px 24px 28px !important; 
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;

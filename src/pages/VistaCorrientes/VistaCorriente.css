@@ -1,0 +1,145 @@
+.vista-corriente {
+  background-color: #fcfaf2;
+  min-height: 100vh;
+  font-family: "Playfair Display", Georgia, serif;
+  margin: 0;
+  overflow-x: clip;
+}
+
+/* Pantalla inicial a 100% del alto visible hasta hacer scroll */
+.vista-corriente .parallax-section-container.parallax-full-screen,
+.vista-corriente .parallax-section-container {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.vista-corriente__banner {
+  background-color: #0f0e0c;
+  color: #fcfaf2;
+  padding: 56px 10%;
+}
+
+.vista-corriente__volver {
+  color: #a8a297;
+  text-decoration: none;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  display: inline-block;
+  margin-bottom: 18px;
+  font-family: system-ui, sans-serif;
+}
+
+.vista-corriente__siglo {
+  color: #a8a297;
+  font-size: 0.9rem;
+  margin: 0 0 8px 0;
+  letter-spacing: 0.05em;
+}
+
+.vista-corriente__titulo {
+  font-size: 4.5rem;
+  font-weight: 400;
+  margin: 0 0 16px 0;
+  font-family: serif;
+  line-height: 1.08;
+}
+
+.vista-corriente__descripcion {
+  color: #e5dec9;
+  font-size: 1.2rem;
+  font-style: italic;
+  margin: 0;
+  max-width: 680px;
+  font-weight: 300;
+  line-height: 1.45;
+}
+
+.vista-corriente__cuerpo {
+  padding: 40px 10%;
+}
+
+.vista-corriente__contador {
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #544f46;
+  margin-bottom: 30px;
+  font-weight: bold;
+}
+
+.vista-corriente__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 30px;
+}
+
+.vista-corriente__grid > * {
+  min-width: 0;
+}
+
+.vista-corriente__vacio {
+  text-align: center;
+  padding: 60px;
+  color: #70695d;
+  font-style: italic;
+}
+
+/* Ajustes para pantallas chicas */
+@media (max-width: 768px) {
+  .vista-corriente .parallax-section-container.parallax-full-screen,
+  .vista-corriente .parallax-section-container {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .vista-corriente .parallax-bg-fixed {
+    background-attachment: scroll;
+  }
+
+  .vista-corriente__banner {
+    padding: 36px 6%;
+  }
+
+  .vista-corriente__titulo {
+    font-size: 2.35rem;
+    margin-bottom: 12px;
+  }
+
+  .vista-corriente__descripcion {
+    font-size: 1.02rem;
+  }
+
+  .vista-corriente__cuerpo {
+    padding: 28px 6%;
+  }
+
+  .vista-corriente__contador {
+    margin-bottom: 20px;
+  }
+
+  .vista-corriente__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Ajustes finos para celulares angostos */
+@media (max-width: 420px) {
+  .vista-corriente__banner {
+    padding: 30px 5%;
+  }
+
+  .vista-corriente__titulo {
+    font-size: 2rem;
+  }
+
+  .vista-corriente__cuerpo {
+    padding: 24px 5%;
+  }
+
+  .vista-corriente__grid {
+    gap: 12px;
+  }
+}
