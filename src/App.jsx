@@ -7,7 +7,7 @@ import AdminDashboard from './pages/AdminDashboard/AdminDashboard';
 import Login from './pages/Login/Login.jsx';
 import ProtectedRoute from './components/ProtectedRoute';
 import { Footer } from './components/Footer/Footer';
-import VistaCorriente from './pages/VistaCorriente';
+import VistaCorriente from './pages/VistaCorrientes/VistaCorriente';
 import DetalleLibro from './pages/DetalleLibro';
 import PantallaAnalisis from './pages/PantallaAnalisis/PantallaAnalisis';
 import AdminAnalisisForm from './pages/Admin-Analisis-Form/AdminAnalisisForm';
