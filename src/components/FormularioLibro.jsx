@@ -7,7 +7,6 @@ const FormularioLibro = ({ cerrarModal, refrescarLista, libroAEditar }) => {
   const [corrientes, setCorrientes] = useState([]);
   const [subgeneros, setSubgeneros] = useState([]);
 
-
   const [formData, setFormData] = useState({
     isbn: '',
     titulo: '',
@@ -36,18 +35,23 @@ const FormularioLibro = ({ cerrarModal, refrescarLista, libroAEditar }) => {
         isbn: libroAEditar.isbn || '',
         titulo: libroAEditar.titulo || '',
         autor: libroAEditar.autor || '',
-        ejemplares: libroAEditar.ejemplares || 1,
+        ejemplares: libroAEditar.ejemplares ?? 1,
         corrienteId: libroAEditar.corrienteId || libroAEditar.corrienteLiterariaId || '',
         subgeneroId: libroAEditar.subgeneroId || libroAEditar.subgeneroLiterarioId || '',
-        anioPublicacion: libroAEditar.anioPublicacion || libroAEditar.ano || '',
+        anioPublicacion: libroAEditar.anioPublicacion ?? libroAEditar.ano ?? '',
         sinopsis: libroAEditar.sinopsis || ''
       });
     }
   }, [libroAEditar]);
 
-const handleSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const anioParseado =
+        formData.anioPublicacion !== '' && formData.anioPublicacion !== null
+          ? parseInt(formData.anioPublicacion, 10)
+          : null;
+
       const libroData = {
         isbn: formData.isbn,
         titulo: formData.titulo,
@@ -55,12 +59,11 @@ const handleSubmit = async (e) => {
         ejemplares: parseInt(formData.ejemplares, 10) || 1,
         corrienteId: formData.corrienteId ? parseInt(formData.corrienteId, 10) : null,
         subgeneroId: formData.subgeneroId ? parseInt(formData.subgeneroId, 10) : null,
-        anioPublicacion: formData.anioPublicacion ? parseInt(formData.anioPublicacion, 10) : null,
+        anioPublicacion: Number.isNaN(anioParseado) ? null : anioParseado,
         sinopsis: formData.sinopsis
       };
 
       if (libroAEditar) {
-       
         await libroService.actualizarConFoto(libroAEditar.id, libroData, imagenArchivo);
       } else {
         await libroService.crearConFoto(libroData, imagenArchivo);
@@ -76,7 +79,7 @@ const handleSubmit = async (e) => {
   return (
     <div className="panel-admin-modal-overlay">
       <div className="panel-admin-modal-card">
-        
+
         <div className="panel-admin-modal-header">
           <div>
             <span className="panel-admin-modal-eyebrow">REGISTRO BIBLIOGRÁFICO OFICIAL</span>
@@ -90,7 +93,7 @@ const handleSubmit = async (e) => {
         </div>
 
         <form onSubmit={handleSubmit} className="panel-admin-form-grid">
-          
+
           <div className="panel-admin-form-group">
             <label className="panel-admin-form-label">ISBN *</label>
             <input
@@ -173,9 +176,11 @@ const handleSubmit = async (e) => {
             <label className="panel-admin-form-label">Año de Publicación *</label>
             <input
               type="number"
-              min="1450"
+              min="-3500"
+              max={new Date().getFullYear()}
+              step="1"
               required
-              placeholder="Ej: 1949"
+              placeholder="Ej: -750 o 1949"
               value={formData.anioPublicacion}
               onChange={(e) => setFormData({ ...formData, anioPublicacion: e.target.value })}
               className="panel-admin-form-input"
