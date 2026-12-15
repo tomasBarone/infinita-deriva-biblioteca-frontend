@@ -74,7 +74,7 @@ function Home({ onOpenSearch }) {
       {/* Imagen fija / Parallax */}
       <SeccionImagenParallax 
         imagenUrl={fotoHero}
-        subtitulo="Archivo Académico"
+        fullHeight={true}
       />
 
       {/* Sección de Movimientos */}
@@ -83,6 +83,7 @@ function Home({ onOpenSearch }) {
       {/* Segunda imagen fija / Parallax */}
       <SeccionImagenParallax 
         imagenUrl={fotoHero2}
+        fullHeight={true}
       />
 
       <AccesosInstitucionales
@@ -91,6 +92,7 @@ function Home({ onOpenSearch }) {
 
       <SeccionImagenParallax 
         imagenUrl={personal}
+        fullHeight={true}
       />
 
       <AccesosInstitucionales
@@ -99,6 +101,7 @@ function Home({ onOpenSearch }) {
 
          <SeccionImagenParallax 
         imagenUrl={papers}
+        fullHeight={true}
       />
 
       {/* Sección de Recomendados */}
@@ -106,6 +109,7 @@ function Home({ onOpenSearch }) {
 
       <SeccionImagenParallax 
         imagenUrl={garden}
+        fullHeight={true}
       />
     </main>
   );

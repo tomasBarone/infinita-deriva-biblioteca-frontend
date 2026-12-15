@@ -236,18 +236,19 @@
         margin-bottom: 12px;
     }
 
-    .hero-main-title {
-        font-size: 4rem;
-        line-height: 1.2;
-        margin-bottom: 14px;
-       
-        
+    
 
+    .navbar-logo-link{
+        margin-left: 22px;
     }
 
     .delay-2 {
         font-size: 3rem;
         
+    }
+
+    .navbar-logo-title{
+         font-size: 1.58rem;
     }
 
     .hero-description {
