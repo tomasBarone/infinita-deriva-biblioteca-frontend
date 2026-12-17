@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import analisisService from '../../services/analisisService';
 import './PantallaAnalisis.css';
+import { parseMarkdownText } from '../../components/ParseMarkDown';
 
 function PantallaAnalisis() {
     const { id } = useParams();
@@ -55,31 +56,7 @@ function PantallaAnalisis() {
         setTimeout(() => setCopiado(false), 3000);
     };
 
-    const parseMarkdownText = (texto) => {
-        if (!texto) return null;
-
-        return texto.split('\n').map((parrafo, idxParrafo) => {
-            if (!parrafo.trim()) return null;
-
-            const partes = parrafo.split(/(\*\*.*?\*\*)/g);
-
-            return (
-                <p key={idxParrafo} className="parrafo-analisis">
-                    {partes.map((parte, idxParte) => {
-                        if (parte.startsWith('**') && parte.endsWith('**')) {
-                            const textoContenido = parte.slice(2, -2);
-                            return (
-                                <strong key={idxParte} className="keyword-highlight">
-                                    {textoContenido}
-                                </strong>
-                            );
-                        }
-                        return parte;
-                    })}
-                </p>
-            );
-        });
-    };
+    
 
     if (cargando) return <div className="analisis-loading">Consultando ensayo académico en el archivo...</div>;
     if (error) return (

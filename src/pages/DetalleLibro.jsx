@@ -6,6 +6,7 @@ import libroService from '../services/libroService';
 import analisisService from '../services/analisisService';
 import BotonGuardarLectura from '../components/Guardar/BotonGuardarLectura';
 import './DetalleLibro.css';
+import { parseMarkdownText } from '../components/ParseMarkDown';
 
 const formatearAnio = (anio) => {
     if (anio === null || anio === undefined || anio === '') return '-';
@@ -328,9 +329,9 @@ const DetalleLibro = () => {
                         </button>
 
                         {acordeonContextoAbierto && (
-                            <div className="detalle-acordeon-contenido">
-                                {contextoHistorico}
-                            </div>
+                        <div className="detalle-acordeon-contenido">
+                            {parseMarkdownText(contextoHistorico)}
+                        </div>
                         )}
                     </div>
                 )}
