@@ -1,0 +1,464 @@
+.detalle-libro-page {
+    background-color: #fcfaf2;
+    min-height: 100vh;
+    font-family: "Playfair Display", Georgia, serif;
+    margin: 0;
+    position: relative;
+    padding-bottom: 0;
+}
+
+.detalle-libro-estado {
+    padding: 80px;
+    text-align: center;
+    background: #fcfaf2;
+    min-height: 100vh;
+    font-family: "Playfair Display", Georgia, serif;
+    color: #544f46;
+}
+
+/* CABECERA */
+.detalle-libro-header {
+    background-color: #0f0e0c;
+    color: #fcfaf2;
+    padding: 55px 10%;
+}
+
+.detalle-libro-back-link {
+    color: #a8a297;
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display: inline-block;
+    margin-bottom: 18px;
+    font-family: system-ui, sans-serif;
+}
+
+.detalle-libro-meta-top {
+    color: #a8a297;
+    font-size: 0.85rem;
+    margin: 0 0 8px 0;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: system-ui, sans-serif;
+}
+
+.detalle-libro-titulo {
+    font-size: 3.4rem;
+    font-weight: 400;
+    margin: 0 0 12px 0;
+    font-family: "Playfair Display", Georgia, serif;
+    line-height: 1.15;
+}
+
+.detalle-libro-autor {
+    color: #e5dec9;
+    font-size: 1.25rem;
+    font-style: italic;
+    margin: 0;
+    max-width: 700px;
+    font-weight: 300;
+}
+
+/* VITRINA DE PORTADA */
+.detalle-libro-vitrina {
+    background-color: #efefec;
+    padding: 65px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-bottom: 1px solid #e2dfd7;
+}
+
+.detalle-libro-portada-marco {
+    width: 320px;
+    height: 460px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18), 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-radius: 2px;
+    overflow: hidden;
+    background-color: #292524;
+}
+
+.detalle-libro-portada-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.detalle-libro-portada-fallback {
+    background: linear-gradient(135deg, #3c3834 0%, #1f1d1b 100%);
+    width: 100%;
+    height: 100%;
+    padding: 35px 28px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.detalle-libro-fallback-anio {
+    color: #fcfaf2;
+    font-size: 0.8rem;
+    opacity: 0.6;
+    display: block;
+    margin-bottom: 10px;
+    font-family: system-ui, sans-serif;
+}
+
+.detalle-libro-fallback-titulo {
+    color: #fcfaf2;
+    font-size: 1.9rem;
+    margin: 0;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.detalle-libro-fallback-autor {
+    color: #fcfaf2;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.8;
+    font-family: system-ui, sans-serif;
+}
+
+/* COLUMNA DE LECTURA */
+.detalle-libro-cuerpo {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 65px 24px 0 24px;
+}
+
+.detalle-libro-cuerpo--inferior {
+    padding-top: 0;
+}
+
+.detalle-libro-subtitulo {
+    font-size: 2.2rem;
+    font-weight: 400;
+    color: #1a1917;
+    margin: 0 0 8px 0;
+    font-family: "Playfair Display", Georgia, serif;
+}
+
+.detalle-libro-autor-anio {
+    font-size: 0.9rem;
+    color: #70695d;
+    margin: 0 0 28px 0;
+    font-family: system-ui, sans-serif;
+}
+
+.detalle-libro-sinopsis {
+    font-size: 1.08rem;
+    line-height: 1.8;
+    color: #2c2925;
+    margin-bottom: 45px;
+    white-space: pre-line;
+}
+
+/* BANDA DE ILUSTRACIÓN A ANCHO COMPLETO */
+.detalle-ilustracion-banda {
+    width: 100%;
+    background-color: #0f0e0c;
+    border-top: 1px solid #e2dfd7;
+    border-bottom: 1px solid #e2dfd7;
+    padding: 52px 20px;
+    box-sizing: border-box;
+}
+
+.detalle-ilustracion-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+}
+
+.detalle-ilustracion-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 100%;
+}
+
+.detalle-ilustracion-img {
+    max-width: 100%;
+    max-height: 440px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.14);
+    display: block;
+}
+
+.detalle-ilustracion-epigrafe {
+    margin-top: 16px;
+    font-size: 0.92rem;
+    font-style: italic;
+    color: #e7e3dc;
+    font-family: "Playfair Display", Georgia, serif;
+    line-height: 1.45;
+}
+
+/* RECURSO ACADÉMICO */
+.detalle-recurso-card {
+    background-color: #f3efe4;
+    border-left: 3px solid #5c3a21;
+    padding: 18px 24px;
+    margin-bottom: 45px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.detalle-recurso-kicker {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #70695d;
+    font-weight: 700;
+    display: block;
+    font-family: system-ui, sans-serif;
+}
+
+.detalle-recurso-titulo {
+    font-size: 1.02rem;
+    font-weight: 500;
+    color: #1a1917;
+    display: block;
+    margin-top: 3px;
+}
+
+.detalle-recurso-btn {
+    background-color: #5c3a21;
+    color: #fcfaf2;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 2px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: system-ui, sans-serif;
+}
+
+/* FICHA TÉCNICA */
+.detalle-ficha-tecnica {
+    border-top: 1px solid #dfd9c8;
+    margin-bottom: 45px;
+    font-family: system-ui, sans-serif;
+}
+
+.detalle-ficha-fila {
+    display: grid;
+    grid-template-columns: 190px 1fr;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid #dfd9c8;
+    font-size: 0.9rem;
+    align-items: baseline;
+}
+
+.detalle-ficha-etiqueta {
+    color: #70695d;
+    font-weight: 500;
+}
+
+.detalle-ficha-valor {
+    color: #1a1917;
+}
+
+.stock-disponible {
+    color: #2e7d32;
+    font-weight: 600;
+}
+
+.stock-agotado {
+    color: #c62828;
+    font-weight: 600;
+}
+
+/* ACCIONES */
+.detalle-acciones {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 60px;
+}
+
+.detalle-btn-reservar {
+    color: #fcfaf2;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 2px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-family: system-ui, sans-serif;
+}
+
+.detalle-btn-reservar.is-enabled {
+    background-color: #5c3a21;
+    cursor: pointer;
+}
+
+.detalle-btn-reservar.is-disabled {
+    background-color: #a39e93;
+    cursor: not-allowed;
+}
+
+/* ACORDEÓN CONTEXTO HISTÓRICO */
+.detalle-acordeon {
+    border-top: 1px solid #d4cebd;
+    border-bottom: 1px solid #d4cebd;
+}
+
+.detalle-acordeon-trigger {
+   width: 100%;
+    max-width: 760px; 
+    margin: 0 auto;
+    background: transparent;
+    border: none;
+    padding: 22px 24px;
+    display: flex;
+    justify-content: center; 
+    align-items: center;
+    gap: 18px; 
+    cursor: pointer;
+    font-family: system-ui, sans-serif;
+    box-sizing: border-box;
+}
+
+.detalle-acordeon-titulo {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #2c1810;
+}
+
+.detalle-acordeon-icono {
+    font-size: 1.3rem;
+    font-weight: 300;
+    color: #5c3a21;
+    line-height: 1;
+}
+
+.detalle-acordeon-contenido {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 4px 24px 28px 24px;
+    font-size: 1.02rem;
+    line-height: 1.8;
+    color: #2c2925;
+    font-family: "Playfair Display", Georgia, serif;
+    white-space: pre-line;
+    box-sizing: border-box;
+}
+
+/* POPUP RESERVA */
+.reserva-popup-overlay {
+    position: fixed;
+    top: 75px;
+    right: 40px;
+    z-index: 2500;
+}
+
+.reserva-popup-card {
+    background-color: #ffffff;
+    border: 1px solid #e8e2d5;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+    border-radius: 4px;
+    width: 320px;
+    font-family: "Playfair Display", Georgia, serif;
+}
+
+.reserva-popup-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid #efebe0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.reserva-popup-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1a1917;
+    font-family: system-ui, sans-serif;
+    padding-right: 10px;
+}
+
+.reserva-popup-close {
+    background: none;
+    border: none;
+    font-size: 0.9rem;
+    color: #70695d;
+    cursor: pointer;
+    padding: 2px;
+}
+
+.reserva-popup-body {
+    padding: 16px 18px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.reserva-popup-img {
+    width: 60px;
+    height: 85px;
+    object-fit: cover;
+    border-radius: 2px;
+    border: 1px solid #e5dec9;
+}
+
+.reserva-popup-book-title {
+    margin: 0 0 4px 0;
+    font-size: 0.95rem;
+    color: #2c1810;
+    font-weight: 500;
+}
+
+.reserva-popup-author {
+    font-size: 0.85rem;
+    color: #70695d;
+    display: block;
+    font-family: system-ui, sans-serif;
+}
+
+.reserva-popup-note {
+    font-size: 0.8rem;
+    color: #888;
+    display: block;
+    margin-top: 4px;
+    font-family: system-ui, sans-serif;
+}
+
+.reserva-popup-footer {
+    padding: 15px 20px;
+    border-top: 1px solid #efebe0;
+}
+
+.reserva-popup-action {
+    width: 100%;
+    background-color: #1a1917;
+    color: #ffffff;
+    border: none;
+    padding: 12px;
+    border-radius: 2px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: system-ui, sans-serif;
+}

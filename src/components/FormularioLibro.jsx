@@ -15,9 +15,11 @@ const FormularioLibro = ({ cerrarModal, refrescarLista, libroAEditar }) => {
     corrienteId: '',
     subgeneroId: '',
     anioPublicacion: '',
-    sinopsis: ''
+    sinopsis: '',
+    ilustracionEpigrafe: ''
   });
   const [imagenArchivo, setImagenArchivo] = useState(null);
+  const [ilustracionArchivo, setIlustracionArchivo] = useState(null);
 
   useEffect(() => {
     Promise.all([
@@ -39,7 +41,8 @@ const FormularioLibro = ({ cerrarModal, refrescarLista, libroAEditar }) => {
         corrienteId: libroAEditar.corrienteId || libroAEditar.corrienteLiterariaId || '',
         subgeneroId: libroAEditar.subgeneroId || libroAEditar.subgeneroLiterarioId || '',
         anioPublicacion: libroAEditar.anioPublicacion ?? libroAEditar.ano ?? '',
-        sinopsis: libroAEditar.sinopsis || ''
+        sinopsis: libroAEditar.sinopsis || '',
+        ilustracionEpigrafe: libroAEditar.ilustracionEpigrafe || ''
       });
     }
   }, [libroAEditar]);
@@ -60,13 +63,23 @@ const FormularioLibro = ({ cerrarModal, refrescarLista, libroAEditar }) => {
         corrienteId: formData.corrienteId ? parseInt(formData.corrienteId, 10) : null,
         subgeneroId: formData.subgeneroId ? parseInt(formData.subgeneroId, 10) : null,
         anioPublicacion: Number.isNaN(anioParseado) ? null : anioParseado,
-        sinopsis: formData.sinopsis
+        sinopsis: formData.sinopsis,
+        ilustracionEpigrafe: formData.ilustracionEpigrafe.trim() || null
       };
 
       if (libroAEditar) {
-        await libroService.actualizarConFoto(libroAEditar.id, libroData, imagenArchivo);
+        await libroService.actualizarConFoto(
+          libroAEditar.id,
+          libroData,
+          imagenArchivo,
+          ilustracionArchivo
+        );
       } else {
-        await libroService.crearConFoto(libroData, imagenArchivo);
+        await libroService.crearConFoto(
+          libroData,
+          imagenArchivo,
+          ilustracionArchivo
+        );
       }
 
       cerrarModal();
@@ -75,6 +88,8 @@ const FormularioLibro = ({ cerrarModal, refrescarLista, libroAEditar }) => {
       console.error("Error al guardar libro en el archivo:", err);
     }
   };
+
+
 
   return (
     <div className="panel-admin-modal-overlay">
@@ -203,8 +218,29 @@ const FormularioLibro = ({ cerrarModal, refrescarLista, libroAEditar }) => {
             <input
               type="file"
               accept="image/*"
-              onChange={(e) => setImagenArchivo(e.target.files[0])}
+              onChange={(e) => setImagenArchivo(e.target.files[0] || null)}
               className="panel-admin-form-file"
+            />
+          </div>
+
+          <div className="panel-admin-form-group-full">
+            <label className="panel-admin-form-label">Ilustración / Obra Pictórica (Opcional)</label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setIlustracionArchivo(e.target.files[0] || null)}
+              className="panel-admin-form-file"
+            />
+          </div>
+
+          <div className="panel-admin-form-group-full">
+            <label className="panel-admin-form-label">Epígrafe / Fuente de la Ilustración (Opcional)</label>
+            <input
+              type="text"
+              placeholder="Ej: Venus y Cupido (Rubens). Fuente: Museo Thyssen"
+              value={formData.ilustracionEpigrafe}
+              onChange={(e) => setFormData({ ...formData, ilustracionEpigrafe: e.target.value })}
+              className="panel-admin-form-input"
             />
           </div>
 

@@ -75,28 +75,29 @@ export const libroService = {
     return response.data;
   },
 
-  crearConFoto: async (libroData, archivoImagen) => {
+crearConFoto: async (libroData, archivoImagen, archivoIlustracion = null) => {
     const formData = new FormData();
 
-    // Convertimos el objeto de texto en un Blob JSON para que calce con @RequestPart("libro")
     formData.append(
       'libro',
       new Blob([JSON.stringify(libroData)], { type: 'application/json' })
     );
 
-    // Adjuntamos el archivo físico binario que calza con @RequestPart("imagen")
     if (archivoImagen) {
       formData.append('imagen', archivoImagen);
+    }
+
+    if (archivoIlustracion) {
+      formData.append('imagenIlustracion', archivoIlustracion);
     }
 
     const response = await api.post(`/libros/con-foto`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
-        
       },
     });
 
-    return response.data; 
+    return response.data;
   },
 
   eliminar: async (id) => {
@@ -111,18 +112,22 @@ export const libroService = {
     return response.data;
   },
 
-  actualizarConFoto: async (id, libroData, archivoImagen) => {
+actualizarConFoto: async (id, libroData, archivoImagen, archivoIlustracion = null) => {
     const formData = new FormData();
     formData.append('libro', new Blob([JSON.stringify(libroData)], { type: 'application/json' }));
-    
+
     if (archivoImagen) {
-        formData.append('imagen', archivoImagen);
+      formData.append('imagen', archivoImagen);
+    }
+
+    if (archivoIlustracion) {
+      formData.append('imagenIlustracion', archivoIlustracion);
     }
 
     const response = await api.put(`/libros/actualizar/${id}`, formData, {
-        headers: {
-            'Content-Type': 'multipart/form-data',
-        },
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
     });
     return response.data;
 }
