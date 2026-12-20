@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import libroService from '../../services/libroService';
 import corrienteLiterariaService from '../../services/corrienteLiterariaService';
 import LibroCard from '../../components/LibroCard/LibroCard';
 import SeccionImagenParallax from '../../components/SeccionImagenParallax/SeccionImagenParallax';
+import FiltroObrasBar, { filtrarObras } from '../../components/FiltroObrasBar';
 import { obtenerImagenCorriente } from '../../data/imagenesCorrientes';
 import './VistaCorriente.css';
 
@@ -13,6 +14,16 @@ const VistaCorriente = () => {
     const [libros, setLibros] = useState([]);
     const [corriente, setCorriente] = useState(null);
     const [cargando, setCargando] = useState(true);
+
+    const [mostrarFiltros, setMostrarFiltros] = useState(false);
+    const [queryText, setQueryText] = useState('');
+    const [anioInicio, setAnioInicio] = useState('');
+    const [anioFin, setAnioFin] = useState('');
+    const [filtrosAplicados, setFiltrosAplicados] = useState({
+        query: '',
+        desde: '',
+        hasta: ''
+    });
 
     useEffect(() => {
         const cargarDatosPantalla = async () => {
@@ -35,7 +46,32 @@ const VistaCorriente = () => {
         };
 
         cargarDatosPantalla();
+        setFiltrosAplicados({ query: '', desde: '', hasta: '' });
+        setQueryText('');
+        setAnioInicio('');
+        setAnioFin('');
     }, [id]);
+
+    const librosFiltrados = useMemo(
+        () => filtrarObras(libros, filtrosAplicados),
+        [libros, filtrosAplicados]
+    );
+
+    const handleFiltrar = (e) => {
+        e.preventDefault();
+        setFiltrosAplicados({
+            query: queryText,
+            desde: anioInicio,
+            hasta: anioFin
+        });
+    };
+
+    const handleLimpiar = () => {
+        setQueryText('');
+        setAnioInicio('');
+        setAnioFin('');
+        setFiltrosAplicados({ query: '', desde: '', hasta: '' });
+    };
 
     if (cargando) {
         return (
@@ -49,13 +85,8 @@ const VistaCorriente = () => {
 
     return (
         <div className="vista-corriente">
-            {/* 1. FOTO PARALLAX */}
-            <SeccionImagenParallax
-                imagenUrl={imagenCorriente}
-                fullHeight={true}
-            />
+            <SeccionImagenParallax imagenUrl={imagenCorriente} fullHeight={true} />
 
-            {/* 2. BANNER NEGRO EDITORIAL DESPUÉS DE LA FOTO */}
             <div className="vista-corriente__banner">
                 <Link to="/catalogo" className="vista-corriente__volver">
                     ← Catálogo
@@ -76,14 +107,36 @@ const VistaCorriente = () => {
                 )}
             </div>
 
-            {/* 3. CUERPO DE TÍTULOS */}
             <div className="vista-corriente__cuerpo">
-                <p className="vista-corriente__contador">
-                    {libros.length} {libros.length === 1 ? 'Título' : 'Títulos'}
-                </p>
+                <div className="vista-corriente__barra-superior">
+                    <p className="vista-corriente__contador">
+                        {librosFiltrados.length}{' '}
+                        {librosFiltrados.length === 1 ? 'Título' : 'Títulos'}
+                        {librosFiltrados.length !== libros.length && ` de ${libros.length}`}
+                    </p>
+                    <button
+                        type="button"
+                        className="vista-corriente__toggle-filtros"
+                        onClick={() => setMostrarFiltros((prev) => !prev)}
+                    >
+                        {mostrarFiltros ? 'OCULTAR FILTROS ↑' : 'FILTRAR OBRAS ↓'}
+                    </button>
+                </div>
+
+                <FiltroObrasBar
+                    mostrarFiltros={mostrarFiltros}
+                    queryText={queryText}
+                    onQueryTextChange={setQueryText}
+                    anioInicio={anioInicio}
+                    onAnioInicioChange={setAnioInicio}
+                    anioFin={anioFin}
+                    onAnioFinChange={setAnioFin}
+                    onFiltrar={handleFiltrar}
+                    onLimpiar={handleLimpiar}
+                />
 
                 <div className="vista-corriente__grid">
-                    {libros.map((libro) => (
+                    {librosFiltrados.map((libro) => (
                         <LibroCard
                             key={libro.id}
                             id={libro.id}
@@ -98,9 +151,11 @@ const VistaCorriente = () => {
                     ))}
                 </div>
 
-                {libros.length === 0 && (
+                {librosFiltrados.length === 0 && (
                     <div className="vista-corriente__vacio">
-                        No hay obras registradas en esta corriente por el momento.
+                        {libros.length === 0
+                            ? 'No hay obras registradas en esta corriente por el momento.'
+                            : 'No hay obras que coincidan con los filtros aplicados.'}
                     </div>
                 )}
             </div>

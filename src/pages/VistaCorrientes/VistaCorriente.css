@@ -60,13 +60,42 @@
   padding: 40px 10%;
 }
 
+.vista-corriente__barra-superior {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
 .vista-corriente__contador {
   font-size: 0.85rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #544f46;
-  margin-bottom: 30px;
+  margin: 0;
   font-weight: bold;
+}
+
+.vista-corriente__toggle-filtros {
+  background: transparent;
+  border: none;
+  padding: 6px 10px;
+  color: #2c1810;
+  cursor: pointer;
+  font-family: system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.2s ease;
+}
+
+.vista-corriente__toggle-filtros:hover {
+  opacity: 0.65;
 }
 
 .vista-corriente__grid {
@@ -115,8 +144,9 @@
     padding: 28px 6%;
   }
 
-  .vista-corriente__contador {
-    margin-bottom: 20px;
+  .vista-corriente__barra-superior {
+    flex-wrap: wrap;
+    margin-bottom: 18px;
   }
 
   .vista-corriente__grid {
