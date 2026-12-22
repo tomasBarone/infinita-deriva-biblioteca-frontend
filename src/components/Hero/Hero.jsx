@@ -31,7 +31,8 @@ function Hero({ onOpenSearch }) {
         <p className="hero-description">
           <span className="reveal-wrapper">
             <span className="reveal-item delay-3">
-              Recorremos cuatro siglos de literatura organizados por corrientes literarias. 
+              Recorremos veinticinco siglos de literatura organizados por corrientes literarias. <br></br>
+              Los rangos temporales funcionan como referencia cronológica de cada época, las obras se agrupan según su afinidad estética y formal.
               
             </span>
           </span>
