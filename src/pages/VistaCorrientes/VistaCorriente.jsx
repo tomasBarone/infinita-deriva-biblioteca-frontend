@@ -145,7 +145,7 @@ const VistaCorriente = () => {
             <SeccionImagenParallax imagenUrl={imagenCorriente} fullHeight={true} />
 
             <div className="vista-corriente__banner">
-                <Link to="/libros" className="vista-corriente__volver">
+                <Link to="/catalogo" className="vista-corriente__volver">
                     ← Catálogo
                 </Link>
 
