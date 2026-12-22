@@ -1,18 +1,21 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import libroService from '../../services/libroService';
 import corrienteLiterariaService from '../../services/corrienteLiterariaService';
 import subgeneroService from '../../services/subgeneroService';
 import LibroCard from '../../components/LibroCard/LibroCard';
 import SeccionImagenParallax from '../../components/SeccionImagenParallax/SeccionImagenParallax';
-import FiltroObrasBar, { filtrarObras } from '../../components/Filtro/FiltroObrasBar';
+import FiltroObrasBar from '../../components/Filtro/FiltroObrasBar';
 import { obtenerImagenCorriente } from '../../data/imagenesCorrientes';
 import './VistaCorriente.css';
+
+const TAMANO_PAGINA = 2;
 
 const VistaCorriente = () => {
     const { id } = useParams();
 
-    const [libros, setLibros] = useState([]);
+    const [librosPage, setLibrosPage] = useState(null);
+    const [paginaActual, setPaginaActual] = useState(0);
     const [subgeneros, setSubgeneros] = useState([]);
     const [corriente, setCorriente] = useState(null);
     const [cargando, setCargando] = useState(true);
@@ -22,32 +25,56 @@ const VistaCorriente = () => {
     const [subgeneroFiltro, setSubgeneroFiltro] = useState('');
     const [anioInicio, setAnioInicio] = useState('');
     const [anioFin, setAnioFin] = useState('');
+
     const [filtrosAplicados, setFiltrosAplicados] = useState({
         query: '',
-        subgenero: '',
-        desde: '',
-        hasta: ''
+        subgeneroId: '',
+        anioInicio: '',
+        anioFin: ''
     });
+
+    const cargarLibrosPaginados = useCallback(async (page = 0, filtros = filtrosAplicados) => {
+        const data = await libroService.filtrarAvanzado({
+            query: filtros.query,
+            corrienteId: id,
+            subgeneroId: filtros.subgeneroId,
+            anioInicio: filtros.anioInicio,
+            anioFin: filtros.anioFin,
+            page,
+            size: TAMANO_PAGINA
+        });
+        setLibrosPage(data);
+        setPaginaActual(data?.number ?? page);
+    }, [id, filtrosAplicados]);
 
     useEffect(() => {
         const cargarDatosPantalla = async () => {
             setCargando(true);
+            const filtrosIniciales = { query: '', subgeneroId: '', anioInicio: '', anioFin: '' };
+
             try {
-               
                 const [dataLibros, dataCorrientes, dataSubgeneros] = await Promise.all([
-                    libroService.getLibrosPorCorriente(id),
+                    libroService.filtrarAvanzado({
+                        corrienteId: id,
+                        page: 0,
+                        size: TAMANO_PAGINA
+                    }),
                     corrienteLiterariaService.obtenerTodos(),
                     subgeneroService.obtenerTodos()
                 ]);
 
-                console.log('DATA LIBROS[0]:', dataLibros?.[0]);
-                console.log('DATA SUBGENEROS[0]:', dataSubgeneros?.[0]);
-
-                setLibros(dataLibros);
-                setSubgeneros(dataSubgeneros);
+                setLibrosPage(dataLibros);
+                setPaginaActual(0);
+                setSubgeneros(Array.isArray(dataSubgeneros) ? dataSubgeneros : (dataSubgeneros?.content || []));
 
                 const corrienteActual = dataCorrientes.find(c => c.id.toString() === id);
                 setCorriente(corrienteActual);
+
+                setFiltrosAplicados(filtrosIniciales);
+                setQueryText('');
+                setSubgeneroFiltro('');
+                setAnioInicio('');
+                setAnioFin('');
             } catch (error) {
                 console.error("Error al cargar la corriente literaria:", error);
             } finally {
@@ -56,37 +83,51 @@ const VistaCorriente = () => {
         };
 
         cargarDatosPantalla();
-        setFiltrosAplicados({ query: '', subgenero: '', desde: '', hasta: '' });
-        setQueryText('');
-        setSubgeneroFiltro('');
-        setAnioInicio('');
-        setAnioFin('');
     }, [id]);
 
-    const librosFiltrados = useMemo(() => {
-    console.log('FILTRO APLICADO:', filtrosAplicados, 'LIBRO[0]:', libros?.[0]);
-    return filtrarObras(libros, filtrosAplicados, subgeneros);
-}, [libros, filtrosAplicados, subgeneros]);
-
-    const handleFiltrar = (e) => {
+    const handleFiltrar = async (e) => {
         e.preventDefault();
-        setFiltrosAplicados({
+        const nuevosFiltros = {
             query: queryText,
-            subgenero: subgeneroFiltro,
-            desde: anioInicio,
-            hasta: anioFin
-        });
+            subgeneroId: subgeneroFiltro,
+            anioInicio,
+            anioFin
+        };
+        setFiltrosAplicados(nuevosFiltros);
+        setCargando(true);
+        try {
+            await cargarLibrosPaginados(0, nuevosFiltros);
+        } finally {
+            setCargando(false);
+        }
     };
 
-    const handleLimpiar = () => {
+    const handleLimpiar = async () => {
+        const filtrosVacios = { query: '', subgeneroId: '', anioInicio: '', anioFin: '' };
         setQueryText('');
         setSubgeneroFiltro('');
         setAnioInicio('');
         setAnioFin('');
-        setFiltrosAplicados({ query: '', subgenero: '', desde: '', hasta: '' });
+        setFiltrosAplicados(filtrosVacios);
+        setCargando(true);
+        try {
+            await cargarLibrosPaginados(0, filtrosVacios);
+        } finally {
+            setCargando(false);
+        }
     };
 
-    if (cargando) {
+    const irAPagina = async (nuevaPagina) => {
+        setCargando(true);
+        try {
+            await cargarLibrosPaginados(nuevaPagina, filtrosAplicados);
+            document.querySelector('.vista-corriente__cuerpo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } finally {
+            setCargando(false);
+        }
+    };
+
+    if (cargando && !librosPage) {
         return (
             <div style={{ padding: '40px', textAlign: 'center', background: '#fcfaf2', minHeight: '100vh' }}>
                 Cargando catálogo...
@@ -94,6 +135,9 @@ const VistaCorriente = () => {
         );
     }
 
+    const libros = librosPage?.content || [];
+    const totalElementos = librosPage?.totalElements ?? libros.length;
+    const totalPaginas = librosPage?.totalPages ?? 1;
     const imagenCorriente = obtenerImagenCorriente(corriente?.nombre);
 
     return (
@@ -123,9 +167,7 @@ const VistaCorriente = () => {
             <div className="vista-corriente__cuerpo">
                 <div className="vista-corriente__barra-superior">
                     <p className="vista-corriente__contador">
-                        {librosFiltrados.length}{' '}
-                        {librosFiltrados.length === 1 ? 'Título' : 'Títulos'}
-                        {librosFiltrados.length !== libros.length && ` de ${libros.length}`}
+                        {totalElementos} {totalElementos === 1 ? 'Título' : 'Títulos'}
                     </p>
 
                     <button
@@ -153,7 +195,7 @@ const VistaCorriente = () => {
                 />
 
                 <div className="vista-corriente__grid">
-                    {librosFiltrados.map((libro) => (
+                    {libros.map((libro) => (
                         <LibroCard
                             key={libro.id}
                             id={libro.id}
@@ -168,11 +210,35 @@ const VistaCorriente = () => {
                     ))}
                 </div>
 
-                {librosFiltrados.length === 0 && (
+                {libros.length === 0 && (
                     <div className="vista-corriente__vacio">
-                        {libros.length === 0
-                            ? 'No hay obras registradas en esta corriente por el momento.'
-                            : 'No hay obras que coincidan con los filtros aplicados.'}
+                        No hay obras que coincidan con los criterios seleccionados.
+                    </div>
+                )}
+
+                {totalPaginas > 1 && (
+                    <div className="vista-corriente__paginacion">
+                        <button
+                            type="button"
+                            className="vista-corriente__pag-btn"
+                            disabled={paginaActual === 0}
+                            onClick={() => irAPagina(paginaActual - 1)}
+                        >
+                            ← Anterior
+                        </button>
+
+                        <span className="vista-corriente__pag-info">
+                            Página <strong>{paginaActual + 1}</strong> de <strong>{totalPaginas}</strong>
+                        </span>
+
+                        <button
+                            type="button"
+                            className="vista-corriente__pag-btn"
+                            disabled={paginaActual + 1 >= totalPaginas}
+                            onClick={() => irAPagina(paginaActual + 1)}
+                        >
+                            Siguiente →
+                        </button>
                     </div>
                 )}
             </div>

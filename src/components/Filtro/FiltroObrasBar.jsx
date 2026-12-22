@@ -1,111 +1,13 @@
 import React from 'react';
 import './FiltroObrasBar.css';
 
-export const normalizarTexto = (texto = '') =>
-    texto
-        .toString()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .trim();
-
-const extraerSubgenerosLibro = (libro) => {
-    if (!libro) return [];
-
-    const candidatos = [];
-
-    if (Array.isArray(libro.subgeneros)) candidatos.push(...libro.subgeneros);
-    if (Array.isArray(libro.subgeneroIds)) {
-        candidatos.push(...libro.subgeneroIds.map((id) => ({ id })));
-    }
-    if (libro.subgenero != null) candidatos.push(libro.subgenero);
-    if (libro.subGenero != null) candidatos.push(libro.subGenero);
-
-    const idPlano = libro.subgeneroId ?? libro.idSubgenero ?? libro.subgenero_id ?? null;
-    const nombrePlano =
-        libro.subgeneroNombre ??
-        libro.nombreSubgenero ??
-        libro.subgenero_nombre ??
-        null;
-
-    if (idPlano != null || nombrePlano != null) {
-        candidatos.push({ id: idPlano, nombre: nombrePlano });
-    }
-
-    return candidatos
-        .map((item) => {
-            if (typeof item === 'string' || typeof item === 'number') {
-                return { id: String(item), nombreNorm: normalizarTexto(item) };
-            }
-            const id = item?.id ?? item?.subgeneroId ?? null;
-            const nombre = item?.nombre ?? item?.nombreSubgenero ?? '';
-            return {
-                id: id != null ? String(id) : null,
-                nombreNorm: normalizarTexto(nombre)
-            };
-        })
-        .filter((x) => x.id != null || x.nombreNorm);
-};
-
-export const filtrarObras = (libros = [], filtros = {}, catalogoSubgeneros = []) => {
-    const q = normalizarTexto(filtros.query || '');
-    const subgeneroRaw = filtros.subgenero ? String(filtros.subgenero).trim() : '';
-    const subgeneroNorm = normalizarTexto(subgeneroRaw);
-
-    const subSeleccionado = catalogoSubgeneros.find((s) => {
-        if (typeof s === 'string') return normalizarTexto(s) === subgeneroNorm;
-        return (
-            String(s?.id ?? '') === subgeneroRaw ||
-            normalizarTexto(s?.nombre ?? '') === subgeneroNorm
-        );
-    });
-
-    const subSeleccionadoId =
-        subSeleccionado && typeof subSeleccionado === 'object' && subSeleccionado.id != null
-            ? String(subSeleccionado.id)
-            : null;
-
-    const subSeleccionadoNombreNorm = subSeleccionado
-        ? normalizarTexto(
-              typeof subSeleccionado === 'string' ? subSeleccionado : subSeleccionado.nombre
-          )
-        : subgeneroNorm;
-
-    const desde = filtros.desde !== '' && filtros.desde != null ? Number(filtros.desde) : null;
-    const hasta = filtros.hasta !== '' && filtros.hasta != null ? Number(filtros.hasta) : null;
-
-    return libros.filter((libro) => {
-        const tituloNorm = normalizarTexto(libro.titulo);
-        const autorNorm = normalizarTexto(libro.autor);
-        const coincideTexto = !q || tituloNorm.includes(q) || autorNorm.includes(q);
-
-        let coincideSubgenero = true;
-        if (subgeneroRaw) {
-            const subsLibro = extraerSubgenerosLibro(libro);
-            coincideSubgenero = subsLibro.some((s) => {
-                const matchId =
-                    (subSeleccionadoId && s.id === subSeleccionadoId) ||
-                    (s.id != null && s.id === subgeneroRaw);
-                const matchNombre =
-                    subSeleccionadoNombreNorm &&
-                    s.nombreNorm &&
-                    s.nombreNorm === subSeleccionadoNombreNorm;
-                return matchId || matchNombre;
-            });
-        }
-
-        const anioLibro = libro.anioPublicacion ?? libro.ano ?? null;
-        const coincideDesde = desde === null || (anioLibro !== null && Number(anioLibro) >= desde);
-        const coincideHasta = hasta === null || (anioLibro !== null && Number(anioLibro) <= hasta);
-
-        return coincideTexto && coincideSubgenero && coincideDesde && coincideHasta;
-    });
-};
-
 const FiltroObrasBar = ({
     mostrarFiltros,
     queryText,
     onQueryTextChange,
+    corriente = '',
+    onCorrienteChange,
+    corrientes = [],
     subgenero = '',
     onSubgeneroChange,
     subgeneros = [],
@@ -118,6 +20,8 @@ const FiltroObrasBar = ({
 }) => {
     if (!mostrarFiltros) return null;
 
+    const mostrarSelectCorriente =
+        Array.isArray(corrientes) && corrientes.length > 0 && onCorrienteChange;
     const mostrarSelectSubgenero =
         Array.isArray(subgeneros) && subgeneros.length > 0 && onSubgeneroChange;
 
@@ -134,6 +38,28 @@ const FiltroObrasBar = ({
                 />
             </div>
 
+            {mostrarSelectCorriente && (
+                <div className="filtro-obras-bar__campo filtro-obras-bar__campo--corriente">
+                    <label className="filtro-obras-bar__label">Corriente</label>
+                    <select
+                        value={corriente}
+                        onChange={(e) => onCorrienteChange(e.target.value)}
+                        className="filtro-obras-bar__control filtro-obras-bar__select"
+                    >
+                        <option value="">Todas las corrientes</option>
+                        {corrientes.map((corr) => {
+                            const valor = typeof corr === 'string' ? corr : (corr.id ?? corr.nombre);
+                            const etiqueta = typeof corr === 'string' ? corr : (corr.nombre ?? corr);
+                            return (
+                                <option key={String(valor)} value={String(valor)}>
+                                    {etiqueta}
+                                </option>
+                            );
+                        })}
+                    </select>
+                </div>
+            )}
+
             {mostrarSelectSubgenero && (
                 <div className="filtro-obras-bar__campo filtro-obras-bar__campo--subgenero">
                     <label className="filtro-obras-bar__label">Subgénero</label>
@@ -142,7 +68,7 @@ const FiltroObrasBar = ({
                         onChange={(e) => onSubgeneroChange(e.target.value)}
                         className="filtro-obras-bar__control filtro-obras-bar__select"
                     >
-                        <option value="">Seleccione subgénero</option>
+                        <option value="">Todos los subgéneros</option>
                         {subgeneros.map((sub) => {
                             const valor = typeof sub === 'string' ? sub : (sub.id ?? sub.nombre);
                             const etiqueta = typeof sub === 'string' ? sub : (sub.nombre ?? sub);
