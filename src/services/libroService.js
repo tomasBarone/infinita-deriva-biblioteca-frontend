@@ -47,18 +47,32 @@ export const libroService = {
 
 
 
-  filtrarAvanzado: async (queryText, anioInicio, anioFin, page = 0, size = 12) => {
-        const response = await api.get('/libros/filtrar-avanzado', {
-            params: {
-                query: queryText || undefined,
-                anioInicio: anioInicio || undefined,
-                anioFin: anioFin || undefined,
-                page: page,
-                size: size
-            }
-        });
-        return response.data; // Devuelve directamente el Page<LibroResponseDTO>
-    },
+ filtrarAvanzado: async (arg1, anioInicioArg, anioFinArg, pageArg = 0, sizeArg = 10) => {
+  const esObjeto = arg1 && typeof arg1 === 'object' && !Array.isArray(arg1);
+
+  const params = esObjeto
+    ? {
+        query: arg1.query?.trim() || undefined,
+        corrienteId: arg1.corrienteId || undefined,
+        subgeneroId: arg1.subgeneroId || undefined,
+        anioInicio: arg1.anioInicio || undefined,
+        anioFin: arg1.anioFin || undefined,
+        page: arg1.page ?? 0,
+        size: arg1.size ?? 10
+      }
+    : {
+        query: arg1?.trim() || undefined,
+        corrienteId: undefined,
+        subgeneroId: undefined,
+        anioInicio: anioInicioArg || undefined,
+        anioFin: anioFinArg || undefined,
+        page: pageArg,
+        size: sizeArg
+      };
+
+  const response = await api.get('/libros/filtrar-avanzado', { params });
+  return response.data;
+},
 
 
   crear: async (libroDTO) => {
