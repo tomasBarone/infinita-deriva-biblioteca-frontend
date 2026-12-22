@@ -47,7 +47,7 @@ export const libroService = {
 
 
 
- filtrarAvanzado: async (arg1, anioInicioArg, anioFinArg, pageArg = 0, sizeArg = 2) => {
+ filtrarAvanzado: async (arg1, anioInicioArg, anioFinArg, pageArg = 0, sizeArg = 10) => {
   const esObjeto = arg1 && typeof arg1 === 'object' && !Array.isArray(arg1);
 
   const params = esObjeto
@@ -58,7 +58,7 @@ export const libroService = {
         anioInicio: arg1.anioInicio || undefined,
         anioFin: arg1.anioFin || undefined,
         page: arg1.page ?? 0,
-        size: arg1.size ?? 2
+        size: arg1.size ?? 10
       }
     : {
         query: arg1?.trim() || undefined,

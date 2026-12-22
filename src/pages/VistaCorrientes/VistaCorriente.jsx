@@ -9,7 +9,7 @@ import FiltroObrasBar from '../../components/Filtro/FiltroObrasBar';
 import { obtenerImagenCorriente } from '../../data/imagenesCorrientes';
 import './VistaCorriente.css';
 
-const TAMANO_PAGINA = 2;
+const TAMANO_PAGINA = 10;
 
 const VistaCorriente = () => {
     const { id } = useParams();

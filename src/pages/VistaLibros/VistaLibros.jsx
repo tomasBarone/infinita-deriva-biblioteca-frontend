@@ -10,7 +10,7 @@ import './VistaLibros.css';
 import SeccionImagenParallax from '../../components/SeccionImagenParallax/SeccionImagenParallax';
 import fotoCatalogoHero from '../../assets/Salas/estanterias2.jpg';
 
-const TAMANO_PAGINA = 2;
+const TAMANO_PAGINA = 10;
 
 const VistaLibros = () => {
   const [mostrarFiltros, setMostrarFiltros] = useState(false);
