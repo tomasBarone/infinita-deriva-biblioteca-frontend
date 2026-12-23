@@ -34,12 +34,15 @@ function MenuOverlay({ isOpen, onClose }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
-  const cargarLibrosPrevisualizacion = async (mov) => {
+const cargarLibrosPrevisualizacion = async (mov) => {
     setMovimientoActivo(mov);
 
     if (!mov.libros) {
       try {
-        const librosDeEstaCorriente = await libroService.getLibrosPorCorriente(mov.id);
+        const respuesta = await libroService.getLibrosPorCorriente(mov.id, 0, 3);
+        const librosDeEstaCorriente = Array.isArray(respuesta)
+          ? respuesta
+          : (respuesta?.content ?? []);
 
         setMovimientosData(prevData =>
           prevData.map(item =>
@@ -121,23 +124,31 @@ function MenuOverlay({ isOpen, onClose }) {
               </div>
 
               <div className="preview-books-list">
-                {movimientoActivo.libros && movimientoActivo.libros.slice(0, 3).map((libro, idx) => (
-                  <div key={libro.id || idx} className="preview-book-row">
-                    <div className="book-row-left">
-                      <h4 className="preview-book-title">{libro.titulo}</h4>
-                      <p className="preview-book-meta">
-                        {libro.autor} · {libro.anioPublicacion || libro.ano}
-                      </p>
-                    </div>
-                    <span className="book-row-arrow">↗</span>
-                  </div>
-                ))}
+                {(() => {
+                  const librosPreview = Array.isArray(movimientoActivo.libros)
+                    ? movimientoActivo.libros
+                    : (movimientoActivo.libros?.content ?? []);
 
-                {movimientoActivo.libros && movimientoActivo.libros.length === 0 && (
-                  <p className="preview-empty-msg">
-                    No hay títulos registrados en esta corriente.
-                  </p>
-                )}
+                  if (librosPreview.length === 0 && movimientoActivo.libros) {
+                    return (
+                      <p className="preview-empty-msg">
+                        No hay títulos registrados en esta corriente.
+                      </p>
+                    );
+                  }
+
+                  return librosPreview.slice(0, 3).map((libro, idx) => (
+                    <div key={libro.id || idx} className="preview-book-row">
+                      <div className="book-row-left">
+                        <h4 className="preview-book-title">{libro.titulo}</h4>
+                        <p className="preview-book-meta">
+                          {libro.autor} · {libro.anioPublicacion || libro.ano}
+                        </p>
+                      </div>
+                      <span className="book-row-arrow">↗</span>
+                    </div>
+                  ));
+                })()}
               </div>
 
               <Link
