@@ -40,10 +40,17 @@ export const libroService = {
     }
   },
 
-  getLibrosPorCorriente: async (movimientoId) => {
-        const response = await api.get(`/libros/movimiento/${movimientoId}`);
-        return response.data;
-    },
+ getLibrosPorCorriente: async (movimientoId, pagina = 0, tamano = 10) => {
+  try {
+    const response = await api.get(`/libros/movimiento/${movimientoId}`, {
+      params: { page: pagina, size: tamano },
+    });
+    return response.data; // Page<LibroResponseDTO>: { content, totalPages, number, ... }
+  } catch (error) {
+    console.error('Error al obtener libros por corriente:', error);
+    throw error;
+  }
+},
 
 
 
